@@ -13,7 +13,8 @@ Canvas 互動滿天煙火頁面，依 [plan v2](docs/plan/plan-web-fireworks-v2.
 - `CONFIG.ASSET_101_URL` 唯一替換點：載入實景圖或 fallback 程序剪影（標「示意視角」）
 - 點擊/觸控施放（Pointer Events、節流 120ms/200ms）
 - 跨年倒數 → ≤10s 大數字 → 歸零 finale＋「新年快樂」
-- 「▶ 預覽倒數」按鈕（評審可看 finale）
+- 「▶ 預覽倒數」按鈕（評審可看 finale；再按一次「■ 結束預覽」或 finale 結束後自動回到真實倒數）
+- 「高潮齊射」按鈕（8 秒高密度齊射，可連按延長，不會截斷 finale 高潮段）
 - `prefers-reduced-motion` 支援
 - URL 參數：`?debug=1`、`?tier=0..3`、`?t=N`（模擬倒數秒）、`?finale=1`
 

@@ -8,7 +8,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v5"
+  BUILD_ID: "20261229-v6"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -664,18 +664,19 @@ var isFinale = false;
 var finaleStart = 0;
 var isNewYear = false;
 var newYearTriggered = false;
-var climaxMode = false;
-var climaxEnd = 0;
+var climaxEnd = 0; // Date.now() based
+function isClimax() { return Date.now() < climaxEnd; }
 
 function autoLaunch(now) {
   var interval = autoInterval;
-  if (climaxMode && now < climaxEnd) {
+  var climax = isClimax();
+  if (climax) {
     interval = 1000 / (isMobile ? 4 : 7);
   }
 
   if (now - autoTimer > interval) {
     autoTimer = now;
-    var burstCount = isFinale ? T().salvo : (climaxMode ? 3 : 1);
+    var burstCount = isFinale ? T().salvo : (climax ? 3 : 1);
 
     for (var i = 0; i < burstCount; i++) {
       var delay = i * (isFinale ? 80 : 200);
@@ -706,6 +707,17 @@ function openingSalvo() {
 }
 
 // ── Finale (58s, 6 waves) ────────────────────────────
+var finaleTimers = [];
+function finaleTimeout(fn, ms) { finaleTimers.push(setTimeout(fn, ms)); }
+
+function stopFinale() {
+  for (var i = 0; i < finaleTimers.length; i++) clearTimeout(finaleTimers[i]);
+  finaleTimers.length = 0;
+  isFinale = false;
+  climaxEnd = 0;
+  autoInterval = 1000 / T().rate;
+}
+
 function startFinale() {
   if (isFinale) return;
   isFinale = true;
@@ -720,16 +732,15 @@ function startFinale() {
   // W4: 28-38s Heart + text
   scheduleWave(28000, 10000, [4, 0], 4);
   // W5: 38-50s climax 12/s + salvos
-  setTimeout(function () {
-    climaxMode = true;
-    climaxEnd = Date.now() + 12000;
+  finaleTimeout(function () {
+    climaxEnd = Math.max(climaxEnd, Date.now() + 12000);
   }, 38000);
   // W6: 50-58s big willow finale
   scheduleWave(50000, 8000, [2], 3);
 
-  setTimeout(function () {
+  finaleTimeout(function () {
+    finaleTimers.length = 0;
     isFinale = false;
-    climaxMode = false;
     autoInterval = 1000 / T().rate;
   }, 58000);
 }
@@ -739,7 +750,7 @@ function scheduleWave(offsetMs, durationMs, types, perSecond) {
   var count = Math.floor(durationMs / intervalMs);
   for (var i = 0; i < count; i++) {
     (function (idx) {
-      setTimeout(function () {
+      finaleTimeout(function () {
         var x = W * 0.08 + Math.random() * W * 0.84;
         var type = types[Math.floor(Math.random() * types.length)];
         launchRocket(x, undefined, type);
@@ -763,6 +774,10 @@ function updateCountdown() {
       happyEl.classList.add("show");
       hintEl.style.opacity = "0";
       startFinale();
+      if (previewing) {
+        clearTimeout(previewEndTimer);
+        previewEndTimer = setTimeout(endPreview, 60000);
+      }
     }
     return;
   }
@@ -798,29 +813,64 @@ function updateCountdown() {
 function pad(n) { return n < 10 ? "0" + n : "" + n; }
 
 // ── Preview countdown button ─────────────────────────
+var REAL_TARGET = TARGET;
+var previewing = false;
+var previewEndTimer = 0;
 var previewBtn = document.getElementById("btn-preview");
+var PREVIEW_LABEL = previewBtn ? previewBtn.textContent : "";
+
+function setPreviewUi(on) {
+  if (!previewBtn) return;
+  previewBtn.textContent = on ? "\u25A0 \u7D50\u675F\u9810\u89BD" : PREVIEW_LABEL;
+  previewBtn.classList.toggle("active", on);
+  previewBtn.setAttribute("aria-pressed", on ? "true" : "false");
+}
+
+function startPreview() {
+  clearTimeout(previewEndTimer);
+  stopFinale();
+  previewing = true;
+  TARGET = Date.now() + 10500;
+  newYearTriggered = false;
+  isNewYear = false;
+  happyEl.classList.remove("show");
+  setPreviewUi(true);
+  updateCountdown();
+}
+
+function endPreview() {
+  clearTimeout(previewEndTimer);
+  stopFinale();
+  previewing = false;
+  TARGET = REAL_TARGET;
+  // if the real new year already passed, don't replay the finale
+  newYearTriggered = REAL_TARGET <= Date.now();
+  isNewYear = newYearTriggered;
+  happyEl.classList.toggle("show", newYearTriggered);
+  bigNumEl.classList.remove("show");
+  setPreviewUi(false);
+  updateCountdown();
+}
+
 if (previewBtn) {
   previewBtn.addEventListener("click", function () {
-    TARGET = Date.now() + 10500;
-    newYearTriggered = false;
-    isNewYear = false;
-    isFinale = false;
-    happyEl.classList.remove("show");
-    updateCountdown();
+    if (previewing) endPreview(); else startPreview();
   });
 }
 
 // ── Climax button ────────────────────────────────────
 var climaxBtn = document.getElementById("btn-climax");
+function syncClimaxUi() {
+  if (!climaxBtn) return;
+  var on = isClimax();
+  climaxBtn.classList.toggle("active", on);
+  climaxBtn.setAttribute("aria-pressed", on ? "true" : "false");
+}
 if (climaxBtn) {
   climaxBtn.addEventListener("click", function () {
-    climaxMode = true;
-    climaxEnd = Date.now() + 8000;
-    climaxBtn.classList.add("active");
-    setTimeout(function () {
-      climaxMode = false;
-      climaxBtn.classList.remove("active");
-    }, 8000);
+    // extend (never shorten) any running climax, incl. finale W5
+    climaxEnd = Math.max(climaxEnd, Date.now() + 8000);
+    syncClimaxUi();
   });
 }
 
@@ -837,7 +887,8 @@ function handlePointer(ex, ey) {
   var now = Date.now();
   if (now - lastPointer < pointerThrottle) return;
   lastPointer = now;
-  var ty = Math.max(H * 0.06, Math.min(ey, H * 0.8));
+  // burst where clicked; clicks on the skyline burst at 60% height
+  var ty = Math.max(H * 0.06, Math.min(ey, H * 0.6));
   launchRocket(ex, ty);
   if (Math.random() < 0.4) {
     setTimeout(function () {
@@ -847,8 +898,8 @@ function handlePointer(ex, ey) {
 }
 
 fxCanvas.addEventListener("pointerdown", function (e) {
-  if (e.target.closest("#toolbar,#ui")) return;
-  handlePointer(e.clientX, e.clientY * 0.5);
+  if (e.button > 0) return;
+  handlePointer(e.clientX, e.clientY);
 });
 
 // ── Debug overlay ────────────────────────────────────
@@ -895,6 +946,7 @@ function loop(time) {
 
   if (frameCount % 15 === 0) {
     updateCountdown();
+    syncClimaxUi();
     if (useFallback && assetSettled) needBgRedraw = true;
   }
 
