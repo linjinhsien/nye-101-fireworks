@@ -16,7 +16,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v12"
+  BUILD_ID: "20261229-v13"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -80,7 +80,7 @@ var img101Loaded = false;
 var useFallback = true;
 var assetSettled = false;
 
-// Original main, three photo viewpoints, and preserved v8 panorama.
+// Preserve all nine v12 views; append four independent user-supplied night references.
 var VIEWS = [
   { id: "main", url: CONFIG.ASSET_101_URL, label: "主畫面", caption: "原主畫面｜v7 直式夜景・煙火模擬" },
   { id: "breeze", url: CONFIG.ASSET_BREEZE_URL, label: "夜景・正面", caption: "夜景正面｜101 居中對稱夜景" },
@@ -90,7 +90,11 @@ var VIEWS = [
   { id: "flow2", url: CONFIG.ASSET_FLOW2_URL, label: "Flow・國泰", caption: "Flow 夜景二｜國泰方向望 101 與群樓" },
   { id: "flow3", url: CONFIG.ASSET_FLOW3_URL, label: "Flow・世貿", caption: "Flow 夜景三｜世貿站前聖誕燈飾夜景" },
   { id: "flow4", url: CONFIG.ASSET_FLOW4_URL, label: "Flow・街景", caption: "Flow 夜景四｜101 雲霧街景與四季酒店" },
-  { id: "panorama", url: CONFIG.ASSET_PANORAMA_URL, label: "新版全景", caption: "v8 全景｜既有景觀・煙火模擬" }
+  { id: "panorama", url: CONFIG.ASSET_PANORAMA_URL, label: "新版全景", caption: "v8 全景｜既有景觀・煙火模擬" },
+  {"id":"cathay-night","url":"./assets/v12-cathay-night-12410.webp","label":"國泰19F夜景","caption":"國泰置地19F｜夜景・煙火模擬","userNight":true},
+  {"id":"rain-night","url":"./assets/v12-rainy-street-night-12411.webp","label":"雨夜街景","caption":"世貿雨夜街景｜101 雲霧與四季酒店・煙火模擬","userNight":true},
+  {"id":"wtc-exit4","url":"./assets/v12-wtc-exit4-night-12412.webp","label":"世貿4號出口","caption":"世貿站4號出口｜101 隱於霧中・天空煙火示意","userNight":true,"fogged101":true},
+  {"id":"breeze-night","url":"./assets/v12-breeze-night-12413.webp","label":"微風12F夜景","caption":"微風南山12F｜夜景示意・煙火模擬","userNight":true}
 ];
 var activeView = 0;
 var viewRequest = 0;
@@ -121,6 +125,7 @@ function selectView(index, writeUrl) {
   function finish(loaded) {
     if (request !== viewRequest) return;
     clearTimeout(timer);
+    if (VIEWS[index].fogged101 || VIEWS[activeView].fogged101) fxCtx.clearRect(0, 0, W, H);
     activeView = index;
     img101 = loaded;
     img101Loaded = true;
@@ -158,7 +163,10 @@ viewButtons.forEach(function (button, index) {
 });
 document.addEventListener("keydown", function (event) {
   if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
-  if (/^[1-9]$/.test(event.key)) selectView(Number(event.key) - 1, true);
+  var key = event.key.toLowerCase();
+  if (/^[1-9]$/.test(key)) selectView(Number(key) - 1, true);
+  else if (key === "0") selectView(9, true);
+  else if (key === "a" || key === "b" || key === "c") selectView(10 + "abc".indexOf(key), true);
 });
 var initialView = VIEWS.findIndex(function (view) { return view.id === params.get("view"); });
 selectView(initialView < 0 ? 0 : initialView, false);
@@ -358,6 +366,23 @@ function drawFeathered(c, img, dx, dy, dw, dh, sides, top) {
   }
   c.drawImage(featherCanvas, dx, dy, dw, dh);
 }
+// Conservative sky-only occlusion for Exit 4: the real 101 is fog-obscured.
+// Do not pretend that the Four Seasons tower is 101 or invent a precise launch origin.
+function clipFoggedSky(c) {
+  if (!img101Loaded || useFallback || !VIEWS[activeView].fogged101) return;
+  var scale = Math.min(W / img101.naturalWidth, H / img101.naturalHeight);
+  var dw = img101.naturalWidth * scale, dh = img101.naturalHeight * scale;
+  var dx = (W - dw) / 2, dy = H - dh;
+  var polygon = [[0,0],[1,0],[1,.53],[.66,.53],[.61,.21],[.59,.17],[.60,.085],[.40,.075],[.39,.16],[.31,.16],[.27,.35],[.23,.53],[0,.53]];
+  c.beginPath();
+  polygon.forEach(function (p, i) {
+    if (i === 0) c.moveTo(dx + p[0] * dw, dy + p[1] * dh);
+    else c.lineTo(dx + p[0] * dw, dy + p[1] * dh);
+  });
+  c.closePath();
+  c.clip();
+}
+
 // ── Draw background (static layer) ──────────────────
 function drawBg(t) {
   if (!needBgRedraw) return;
@@ -399,7 +424,7 @@ function drawBg(t) {
 
     // A subtle display-only tint gives simulated fireworks contrast on daytime photos.
     // The original WebP pixels and building geometry remain unchanged.
-    if (activeView !== 0 && VIEWS[activeView].id !== "panorama") {
+    if (activeView !== 0 && VIEWS[activeView].id !== "panorama" && !VIEWS[activeView].userNight) {
       bgCtx.fillStyle = "rgba(5,12,35,0.26)";
       bgCtx.fillRect(0, 0, W, H);
     }
@@ -976,8 +1001,11 @@ function loop(time) {
   fxCtx.fillRect(0, 0, W, H);
   fxCtx.globalCompositeOperation = "lighter";
 
+  fxCtx.save();
+  clipFoggedSky(fxCtx);
   updateRockets(dt);
   updateParticles(dt);
+  fxCtx.restore();
   fxCtx.globalCompositeOperation = "source-over";
 
   autoLaunch(time);
