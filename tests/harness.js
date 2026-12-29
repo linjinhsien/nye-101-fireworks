@@ -119,7 +119,7 @@ function createApp(opts = {}) {
   // ── DOM ──
   const fxLog = { arcCounts: new Map() }, bgLog = [];
   const elements = {};
-  ["timer", "sub", "happy", "hint", "big-num", "debug", "fallback-label", "view-status", "view-switcher", "btn-climax", "btn-preview"]
+  ["btn-stop", "timer", "sub", "happy", "hint", "big-num", "debug", "fallback-label", "view-status", "view-switcher", "btn-climax", "btn-preview"]
     .forEach((id) => { elements[id] = makeElement(id); });
   elements["btn-preview"].textContent = "▶ 預覽倒數";
   elements.bg = makeCanvas("bg", bgLog, clock);

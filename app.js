@@ -11,7 +11,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v17"
+  BUILD_ID: "20261229-v18"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -470,7 +470,7 @@ function pickType() {
 }
 
 function explode(x, y, type) {
-  if (inFinalCountdown()) return;
+  if (fireworksBlocked()) return;
   if (type === undefined) type = pickType();
   var sc = T().scale;
   var pal, col, count, i, angle, speed, decay, sz, grav, life;
@@ -556,7 +556,7 @@ function explode(x, y, type) {
       }
       // schedule secondary explosions
       setTimeout(function () {
-        if (inFinalCountdown()) return;
+        if (fireworksBlocked()) return;
         crossetteSecondary(x, y, pal, sc);
       }, 350);
       break;
@@ -564,7 +564,7 @@ function explode(x, y, type) {
 }
 
 function crossetteSecondary(ox, oy, pal, sc) {
-  if (inFinalCountdown()) return;
+  if (fireworksBlocked()) return;
   var points = Math.round(36 * sc);
   for (var i = 0; i < points; i++) {
     var angle0 = Math.random() * Math.PI * 2;
@@ -603,7 +603,7 @@ function removeRocket(i) {
 }
 
 function launchRocket(x, targetY, type) {
-  if (inFinalCountdown()) return;
+  if (fireworksBlocked()) return;
   var resolvedType = type !== undefined ? type : pickType();
   if (reducedMotion) {
     explode(x, targetY || H * 0.25 + Math.random() * H * 0.15, resolvedType);
@@ -619,7 +619,7 @@ function launchRocket(x, targetY, type) {
 }
 
 function updateRockets(dt) {
-  if (inFinalCountdown()) {
+  if (fireworksBlocked()) {
     rocketCount = 0;
     return;
   }
@@ -721,8 +721,12 @@ function inFinalCountdown() {
   return d > 0 && d <= 10000;
 }
 
+// Manual "stop all fireworks" switch (toggle). Blocks every launch path.
+var fireworksOff = false;
+function fireworksBlocked() { return fireworksOff || inFinalCountdown(); }
+
 function autoLaunch(now) {
-  if (inFinalCountdown()) { autoTimer = now; return; }
+  if (fireworksBlocked()) { autoTimer = now; return; }
   var interval = autoInterval;
   var climax = isClimax();
   if (climax) {
@@ -737,7 +741,7 @@ function autoLaunch(now) {
       var delay = i * (isFinale ? 80 : 200);
       (function (d) {
         setTimeout(function () {
-          if (inFinalCountdown()) return;
+          if (fireworksBlocked()) return;
           var x = W * 0.1 + Math.random() * W * 0.8;
           launchRocket(x);
         }, d);
@@ -751,7 +755,7 @@ function autoLaunch(now) {
 // ── Opening salvo (0-1s: 3-5 rockets burst) ─────────
 var openingSalvoDone = false;
 function openingSalvo() {
-  if (openingSalvoDone || inFinalCountdown()) return;
+  if (openingSalvoDone || fireworksBlocked()) return;
   openingSalvoDone = true;
   var count = 3 + Math.floor(Math.random() * 3);
   for (var i = 0; i < count; i++) {
@@ -930,6 +934,21 @@ if (previewBtn) {
   });
 }
 
+// ── Stop-all-fireworks button (toggle) ──────────────
+var stopBtn = document.getElementById("btn-stop");
+var STOP_LABEL = stopBtn ? stopBtn.textContent : "";
+function setFireworksOff(off) {
+  fireworksOff = off;
+  if (off) clearFireworks();
+  if (!stopBtn) return;
+  stopBtn.textContent = off ? "\u25B6 \u6062\u5FA9\u7165\u706B" : STOP_LABEL;
+  stopBtn.classList.toggle("active", off);
+  stopBtn.setAttribute("aria-pressed", off ? "true" : "false");
+}
+if (stopBtn) {
+  stopBtn.addEventListener("click", function () { setFireworksOff(!fireworksOff); });
+}
+
 // ── Climax button (triggers full finale) ────────────
 var climaxBtn = document.getElementById("btn-climax");
 function syncClimaxUi() {
@@ -940,7 +959,7 @@ function syncClimaxUi() {
 }
 if (climaxBtn) {
   climaxBtn.addEventListener("click", function () {
-    if (inFinalCountdown()) return;
+    if (fireworksBlocked()) return;
     startFinale();
     climaxEnd = Math.max(climaxEnd, Date.now() + 8000);
     syncClimaxUi();
@@ -958,14 +977,14 @@ var pointerThrottle = isMobile ? 200 : 120;
 
 function handlePointer(ex, ey) {
   var now = Date.now();
-  if (inFinalCountdown() || now - lastPointer < pointerThrottle) return;
+  if (fireworksBlocked() || now - lastPointer < pointerThrottle) return;
   lastPointer = now;
   // burst where clicked; clamp y to 0.06–0.80H per plan-web-fireworks-v2 §3
   var ty = Math.max(H * 0.06, Math.min(ey, H * 0.8));
   launchRocket(ex, ty);
   if (Math.random() < 0.4) {
     setTimeout(function () {
-      if (inFinalCountdown()) return;
+      if (fireworksBlocked()) return;
       var ty2 = Math.max(H * 0.06, Math.min(ty + (Math.random() - 0.5) * 60, H * 0.8));
       launchRocket(ex + (Math.random() - 0.5) * 100, ty2);
     }, 150);
