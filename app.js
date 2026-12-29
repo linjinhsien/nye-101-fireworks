@@ -5,6 +5,7 @@
 // ── CONFIG (唯一替換點) ──────────────────────────────
 var CONFIG = {
   ASSET_101_URL: "./assets/taipei101.webp",
+  ASSET_BREEZE_URL: "./assets/breeze-nanshan-11923.webp",
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
@@ -110,6 +111,26 @@ function loadAsset() {
   img.src = url;
 }
 loadAsset();
+
+// ── Breeze Nanshan 12F photo loading ─────────────────
+var imgBreeze = null;
+var imgBreezeLoaded = false;
+
+function loadBreezeAsset() {
+  var url = CONFIG.ASSET_BREEZE_URL;
+  if (!url || (!url.startsWith("http") && !url.startsWith("./"))) return;
+  var img = new Image();
+  img.onload = function () {
+    imgBreeze = img;
+    imgBreezeLoaded = true;
+    needBgRedraw = true;
+  };
+  img.onerror = function () {
+    console.warn("[nye-101] Breeze photo load failed");
+  };
+  img.src = url;
+}
+loadBreezeAsset();
 
 // ── Stars ────────────────────────────────────────────
 var stars = [];
@@ -335,6 +356,63 @@ function drawBreezePodium(c, bx, by, bw, bh) {
   c.restore();
 }
 
+// ── Draw Breeze PiP (picture-in-picture inset) ──────
+function drawBreezePiP(c, cx, cy, pipW) {
+  if (!imgBreezeLoaded || !imgBreeze) return;
+  var iw = imgBreeze.naturalWidth;
+  var ih = imgBreeze.naturalHeight;
+  var pipH = pipW * (ih / iw);
+  var px = cx - pipW / 2;
+  var py = cy - pipH;
+  var r = Math.max(4, pipW * 0.04);
+  var border = Math.max(2, pipW * 0.015);
+
+  c.save();
+  // shadow
+  c.shadowColor = "rgba(0,0,0,0.5)";
+  c.shadowBlur = 8;
+  c.shadowOffsetY = 3;
+
+  // border
+  c.fillStyle = "rgba(255,255,255,0.85)";
+  roundRect(c, px - border, py - border, pipW + border * 2, pipH + border * 2, r + border);
+  c.fill();
+
+  c.shadowColor = "transparent";
+
+  // clip rounded rect for image
+  c.beginPath();
+  roundRect(c, px, py, pipW, pipH, r);
+  c.clip();
+  c.drawImage(imgBreeze, px, py, pipW, pipH);
+
+  c.restore();
+
+  // label below
+  var labelSize = Math.max(8, Math.min(pipW * 0.08, 13));
+  c.save();
+  c.font = labelSize + "px 'Noto Sans TC',sans-serif";
+  c.textAlign = "center";
+  c.textBaseline = "top";
+  c.fillStyle = "rgba(255,230,180,0.9)";
+  c.fillText("\u5FAE\u98A8\u5357\u5C71 12F \u5BE6\u62CD", cx, py + pipH + border + 3);
+  c.restore();
+}
+
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.lineTo(x + w - r, y);
+  c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r);
+  c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r);
+  c.quadraticCurveTo(x, y, x + r, y);
+  c.closePath();
+}
+
 // ── Draw background (static layer) ──────────────────
 function drawBg(t) {
   if (!needBgRedraw) return;
@@ -374,9 +452,24 @@ function drawBg(t) {
     var podH = dh * 0.065;
     drawBreezePodium(bgCtx, podX, podY, podW, podH);
 
+    // PiP inset: Breeze 12F photo, anchored above podium
+    var pipW = Math.max(80, dw * 0.14);
+    var pipCx = podX + podW * 0.5;
+    var pipCy = podY - 4;
+    drawBreezePiP(bgCtx, pipCx, pipCy, pipW);
+
     if (fallbackLabel) fallbackLabel.style.display = "none";
   } else {
     drawFallback101(bgCtx);
+
+    // PiP inset in fallback mode too
+    if (imgBreezeLoaded) {
+      var fpipW = Math.max(80, W * 0.18);
+      var fpipCx = W * 0.78;
+      var fpipCy = H * 0.72;
+      drawBreezePiP(bgCtx, fpipCx, fpipCy, fpipW);
+    }
+
     if (fallbackLabel && assetSettled) fallbackLabel.style.display = "";
   }
 }
