@@ -4,14 +4,15 @@
 
 // ── CONFIG (唯一替換點) ──────────────────────────────
 var CONFIG = {
-  ASSET_101_URL: "./assets/taipei101.webp",
+  ASSET_101_URL: "./assets/taipei101-v7-main.webp",
+  ASSET_PANORAMA_URL: "./assets/taipei101.webp",
   ASSET_BREEZE_URL: "./assets/breeze-nanshan-11923.webp",
   ASSET_CATHAY_URL: "./assets/cathay-19f-reference.webp",
   ASSET_WTC_URL: "./assets/wtc-reference.webp",
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v8-fourviews"
+  BUILD_ID: "20261229-v8-perspectives2"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -75,12 +76,13 @@ var img101Loaded = false;
 var useFallback = true;
 var assetSettled = false;
 
-// Four actual backgrounds; never synthesize or reposition the buildings.
+// Original main, three photo viewpoints, and preserved v8 panorama.
 var VIEWS = [
-  { id: "main", url: CONFIG.ASSET_101_URL, label: "主畫面", caption: "主畫面｜既有景觀・煙火模擬" },
+  { id: "main", url: CONFIG.ASSET_101_URL, label: "主畫面", caption: "原主畫面｜v7 直式夜景・煙火模擬" },
   { id: "breeze", url: CONFIG.ASSET_BREEZE_URL, label: "微風南山12樓", caption: "微風南山12樓｜白天實照・煙火模擬" },
   { id: "cathay", url: CONFIG.ASSET_CATHAY_URL, label: "國泰置地19樓", caption: "國泰置地19樓｜原始校對標註照・煙火模擬" },
-  { id: "wtc", url: CONFIG.ASSET_WTC_URL, label: "世貿街景", caption: "世貿街景｜雨天實照・煙火模擬" }
+  { id: "wtc", url: CONFIG.ASSET_WTC_URL, label: "世貿街景", caption: "世貿街景｜雨天實照・煙火模擬" },
+  { id: "panorama", url: CONFIG.ASSET_PANORAMA_URL, label: "新版全景", caption: "v8 全景｜既有景觀・煙火模擬" }
 ];
 var activeView = 0;
 var viewRequest = 0;
@@ -148,7 +150,7 @@ viewButtons.forEach(function (button, index) {
 });
 document.addEventListener("keydown", function (event) {
   if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
-  if (/^[1-4]$/.test(event.key)) selectView(Number(event.key) - 1, true);
+  if (/^[1-5]$/.test(event.key)) selectView(Number(event.key) - 1, true);
 });
 var initialView = VIEWS.findIndex(function (view) { return view.id === params.get("view"); });
 selectView(initialView < 0 ? 0 : initialView, false);
@@ -389,7 +391,7 @@ function drawBg(t) {
 
     // A subtle display-only tint gives simulated fireworks contrast on daytime photos.
     // The original WebP pixels and building geometry remain unchanged.
-    if (activeView !== 0) {
+    if (activeView !== 0 && VIEWS[activeView].id !== "panorama") {
       bgCtx.fillStyle = "rgba(5,12,35,0.26)";
       bgCtx.fillRect(0, 0, W, H);
     }
