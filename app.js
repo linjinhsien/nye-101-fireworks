@@ -8,7 +8,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v2"
+  BUILD_ID: "20261229-v3"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -70,33 +70,41 @@ resize();
 var img101 = null;
 var img101Loaded = false;
 var useFallback = true;
+var assetSettled = false;
 
 function loadAsset() {
   var url = CONFIG.ASSET_101_URL;
   if (!url || (!url.startsWith("http") && !url.startsWith("./"))) {
     useFallback = true;
+    assetSettled = true;
     return;
   }
   var img = new Image();
-  img.crossOrigin = "anonymous";
+  var timedOut = false;
   var timer = setTimeout(function () {
+    timedOut = true;
+    img.onload = img.onerror = null;
     img.src = "";
     console.warn("[nye-101] Asset timeout, using fallback");
     useFallback = true;
+    assetSettled = true;
     needBgRedraw = true;
   }, CONFIG.ASSET_TIMEOUT_MS);
   img.onload = function () {
+    if (timedOut) return;
     clearTimeout(timer);
     img101 = img;
     img101Loaded = true;
     useFallback = false;
+    assetSettled = true;
     needBgRedraw = true;
-    if (fallbackLabel) fallbackLabel.style.display = "none";
   };
   img.onerror = function () {
+    if (timedOut) return;
     clearTimeout(timer);
     console.warn("[nye-101] Asset load failed, using fallback");
     useFallback = true;
+    assetSettled = true;
     needBgRedraw = true;
   };
   img.src = url;
@@ -267,8 +275,10 @@ function drawBg(t) {
     var dx = (W - dw) / 2;
     var dy = H - dh;
     bgCtx.drawImage(img101, dx, dy, dw, dh);
+    if (fallbackLabel) fallbackLabel.style.display = "none";
   } else {
     drawFallback101(bgCtx);
+    if (fallbackLabel && assetSettled) fallbackLabel.style.display = "";
   }
 }
 
@@ -786,8 +796,7 @@ function loop(time) {
 
   if (frameCount % 15 === 0) {
     updateCountdown();
-    // blink top red light on fallback
-    if (useFallback) needBgRedraw = true;
+    if (useFallback && assetSettled) needBgRedraw = true;
   }
 
   if (paramDebug) {
