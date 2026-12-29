@@ -11,7 +11,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v15"
+  BUILD_ID: "20261229-v16"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -278,47 +278,6 @@ function drawFallback101(c) {
   var skyY = base - fbh * 0.2;
   c.fillRect(0, skyY, W, H - skyY);
   c.restore();
-
-  // Nanshan Plaza tower: 272m real, 101=508m → ~53% height
-  // Positioned to the right of 101, nearly straight sides with slight taper
-  var nsX = cx + bw * 4.2;
-  var nsW = bw * 1.1;
-  var nsH = totalH * 0.53;
-  var nsBase = base - fbh;
-  c.save();
-  // dark green glass facade
-  var nsGrad = c.createLinearGradient(nsX - nsW / 2, nsBase - nsH, nsX + nsW / 2, nsBase);
-  nsGrad.addColorStop(0, "#1a3a2a");
-  nsGrad.addColorStop(0.5, "#1e4433");
-  nsGrad.addColorStop(1, "#162e22");
-  c.fillStyle = nsGrad;
-  // nearly straight tower, top ~90% of bottom width
-  c.beginPath();
-  c.moveTo(nsX - nsW / 2, nsBase);
-  c.lineTo(nsX - nsW * 0.45, nsBase - nsH);
-  c.lineTo(nsX + nsW * 0.45, nsBase - nsH);
-  c.lineTo(nsX + nsW / 2, nsBase);
-  c.closePath();
-  c.fill();
-  c.strokeStyle = "#2a5544";
-  c.lineWidth = 1;
-  c.stroke();
-  // horizontal green glass bands
-  for (var gi = 0; gi < 12; gi++) {
-    var gFrac = gi / 12;
-    var gy = nsBase - nsH * 0.05 - gFrac * nsH * 0.88;
-    var gTaper = 0.5 - gFrac * 0.025;
-    c.fillStyle = "rgba(80,170,120,0.15)";
-    c.fillRect(nsX - nsW * gTaper, gy, nsW * gTaper * 2, nsH * 0.04);
-  }
-  // "南山廣場" label
-  var nsLabelSize = Math.max(7, Math.min(nsW * 0.3, 11));
-  c.font = nsLabelSize + "px 'Noto Sans TC',sans-serif";
-  c.textAlign = "center";
-  c.textBaseline = "top";
-  c.fillStyle = "rgba(130,200,160,0.6)";
-  c.fillText("\u5357\u5C71\u5EE3\u5834", nsX, nsBase - nsH - nsLabelSize - 2);
-  c.restore();
 }
 
 function drawCoverBackdrop(c, img, iw, ih) {
@@ -511,6 +470,7 @@ function pickType() {
 }
 
 function explode(x, y, type) {
+  if (inFinalCountdown()) return;
   if (type === undefined) type = pickType();
   var sc = T().scale;
   var pal, col, count, i, angle, speed, decay, sz, grav, life;
@@ -596,6 +556,7 @@ function explode(x, y, type) {
       }
       // schedule secondary explosions
       setTimeout(function () {
+        if (inFinalCountdown()) return;
         crossetteSecondary(x, y, pal, sc);
       }, 350);
       break;
@@ -603,6 +564,7 @@ function explode(x, y, type) {
 }
 
 function crossetteSecondary(ox, oy, pal, sc) {
+  if (inFinalCountdown()) return;
   var points = Math.round(36 * sc);
   for (var i = 0; i < points; i++) {
     var angle0 = Math.random() * Math.PI * 2;
@@ -620,39 +582,65 @@ function crossetteSecondary(ox, oy, pal, sc) {
   }
 }
 
-// ── Rockets ──────────────────────────────────────────
-var rockets = [];
+// ── Rockets (SoA pool, no push/splice) ───────────────
 var MAX_ROCKETS = 50;
+var rx = new Float32Array(MAX_ROCKETS);
+var ry = new Float32Array(MAX_ROCKETS);
+var rty = new Float32Array(MAX_ROCKETS);
+var rsp = new Float32Array(MAX_ROCKETS);
+var rtype = new Uint8Array(MAX_ROCKETS);
+var rocketCount = 0;
+
+function removeRocket(i) {
+  rocketCount--;
+  if (i < rocketCount) {
+    rx[i] = rx[rocketCount];
+    ry[i] = ry[rocketCount];
+    rty[i] = rty[rocketCount];
+    rsp[i] = rsp[rocketCount];
+    rtype[i] = rtype[rocketCount];
+  }
+}
 
 function launchRocket(x, targetY, type) {
+  if (inFinalCountdown()) return;
+  var resolvedType = type !== undefined ? type : pickType();
   if (reducedMotion) {
-    explode(x, targetY || H * 0.25 + Math.random() * H * 0.15, type);
+    explode(x, targetY || H * 0.25 + Math.random() * H * 0.15, resolvedType);
     return;
   }
-  if (rockets.length >= MAX_ROCKETS) return;
-  var ty = targetY || H * 0.12 + Math.random() * H * 0.22;
-  rockets.push({ x: x, y: H + 10, ty: ty, sp: 5 + Math.random() * 3, type: type !== undefined ? type : pickType() });
+  if (rocketCount >= MAX_ROCKETS) return;
+  var i = rocketCount++;
+  rx[i] = x;
+  ry[i] = H + 10;
+  rty[i] = targetY || H * 0.12 + Math.random() * H * 0.22;
+  rsp[i] = 5 + Math.random() * 3;
+  rtype[i] = resolvedType;
 }
 
 function updateRockets(dt) {
-  for (var i = rockets.length - 1; i >= 0; i--) {
-    var r = rockets[i];
-    r.y -= r.sp * dt * 0.06;
-    r.x += (Math.random() - 0.5) * 0.4;
+  if (inFinalCountdown()) {
+    rocketCount = 0;
+    return;
+  }
+  for (var i = rocketCount - 1; i >= 0; i--) {
+    ry[i] -= rsp[i] * dt * 0.06;
+    rx[i] += (Math.random() - 0.5) * 0.4;
 
     // rocket trail particle
-    addParticle(r.x, r.y, (Math.random() - 0.5) * 0.3, Math.random() * 0.5 + 0.3,
+    addParticle(rx[i], ry[i], (Math.random() - 0.5) * 0.3, Math.random() * 0.5 + 0.3,
       0.6, 0.04, 1.5, 0.01, 255, 220, 150, 0, 0);
 
     // rocket head glow
     fxCtx.beginPath();
-    fxCtx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
+    fxCtx.arc(rx[i], ry[i], 2.5, 0, Math.PI * 2);
     fxCtx.fillStyle = "#ffe8aa";
     fxCtx.fill();
 
-    if (r.y <= r.ty) {
-      explode(r.x, r.y, r.type);
-      rockets.splice(i, 1);
+    if (ry[i] <= rty[i]) {
+      var ex = rx[i], ey = ry[i], et = rtype[i];
+      removeRocket(i);
+      explode(ex, ey, et);
     }
   }
 }
@@ -694,13 +682,14 @@ function updateParticles(dt) {
   fxCtx.globalAlpha = 1;
 }
 
-// ── FPS gate & auto-downgrade ────────────────────────
-var fpsHistory = [];
+// ── FPS gate & auto-downgrade (ring buffer, no push/shift) ──
+var fpsHistory = new Uint16Array(120);
+var fpsHistoryIdx = 0;
 var lowFpsStart = 0;
 
 function fpsGate(fps) {
-  fpsHistory.push(fps);
-  if (fpsHistory.length > 120) fpsHistory.shift();
+  fpsHistory[fpsHistoryIdx] = fps;
+  fpsHistoryIdx = (fpsHistoryIdx + 1) % fpsHistory.length;
 
   if (fps < 48 && currentTier < 3) {
     if (lowFpsStart === 0) lowFpsStart = Date.now();
@@ -898,6 +887,12 @@ function setPreviewUi(on) {
   previewBtn.setAttribute("aria-pressed", on ? "true" : "false");
 }
 
+function clearFireworks() {
+  rocketCount = 0;
+  liveCount = 0;
+  fxCtx.clearRect(0, 0, W, H);
+}
+
 function startPreview() {
   clearTimeout(previewEndTimer);
   stopFinale();
@@ -905,6 +900,7 @@ function startPreview() {
   TARGET = Date.now() + 10000;
   newYearTriggered = false;
   isNewYear = false;
+  clearFireworks();
   happyEl.classList.remove("show");
   setPreviewUi(true);
   updateCountdown();
@@ -941,6 +937,7 @@ function syncClimaxUi() {
 }
 if (climaxBtn) {
   climaxBtn.addEventListener("click", function () {
+    if (inFinalCountdown()) return;
     startFinale();
     climaxEnd = Math.max(climaxEnd, Date.now() + 8000);
     syncClimaxUi();
@@ -960,12 +957,14 @@ function handlePointer(ex, ey) {
   var now = Date.now();
   if (inFinalCountdown() || now - lastPointer < pointerThrottle) return;
   lastPointer = now;
-  // burst where clicked; clicks on the skyline burst at 60% height
-  var ty = Math.max(H * 0.06, Math.min(ey, H * 0.6));
+  // burst where clicked; clamp y to 0.06–0.80H per plan-web-fireworks-v2 §3
+  var ty = Math.max(H * 0.06, Math.min(ey, H * 0.8));
   launchRocket(ex, ty);
   if (Math.random() < 0.4) {
     setTimeout(function () {
-      launchRocket(ex + (Math.random() - 0.5) * 100, ty + (Math.random() - 0.5) * 60);
+      if (inFinalCountdown()) return;
+      var ty2 = Math.max(H * 0.06, Math.min(ty + (Math.random() - 0.5) * 60, H * 0.8));
+      launchRocket(ex + (Math.random() - 0.5) * 100, ty2);
     }, 150);
   }
 }
@@ -986,8 +985,13 @@ var frameCount = 0;
 var fpsDisplay = 60;
 var fpsAccum = 0;
 var fpsSamples = 0;
+var rafId = 0;
 
 function loop(time) {
+  if (document.hidden) {
+    rafId = 0;
+    return;
+  }
   var dt = Math.min(time - lastTime, 50);
   lastTime = time;
 
@@ -1029,16 +1033,27 @@ function loop(time) {
   if (paramDebug) {
     debugEl.textContent = "FPS: " + fpsDisplay + " | Live: " + liveCount +
       " | CAP: " + T().cap + " | Tier: T" + currentTier +
-      " | Rockets: " + rockets.length;
+      " | Rockets: " + rocketCount;
   }
 
-  requestAnimationFrame(loop);
+  rafId = requestAnimationFrame(loop);
 }
 
 // ── Visibility change: pause/resume ──────────────────
 document.addEventListener("visibilitychange", function () {
-  if (!document.hidden) {
+  if (document.hidden) {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  } else {
     lastTime = performance.now();
+    fpsAccum = 0;
+    fpsSamples = 0;
+    lowFpsStart = 0;
+    if (!rafId) {
+      rafId = requestAnimationFrame(loop);
+    }
   }
 });
 
@@ -1050,7 +1065,10 @@ if (reducedMotion) {
 openingSalvo();
 updateCountdown();
 setInterval(updateCountdown, 1000);
-requestAnimationFrame(loop);
+if (!document.hidden) {
+  lastTime = performance.now();
+  rafId = requestAnimationFrame(loop);
+}
 
 setTimeout(function () { hintEl.style.opacity = "0"; }, 5000);
 
