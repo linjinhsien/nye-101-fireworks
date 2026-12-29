@@ -72,6 +72,7 @@ npm test   # Node 20+，無外部相依
 `tests/harness.js` 在 Node `vm` 裡執行 `app.js`，用假的 DOM、會記錄繪圖呼叫的 canvas、手動時鐘與固定亂數種子，以黑箱方式檢查：
 
 - `tests/countdown.test.js`：最後 10 秒倒數不施放任何煙火（自動、點擊、高潮按鈕、開場齊射都算），殘留火花 1.5 秒內消失，0 秒後 1 秒內開始 finale；預覽倒數同樣規則。
+- `tests/stop-button.test.js`：「停止煙火」按鈕清空畫面並擋住所有施放路徑（自動、點擊、高潮、預覽、跨年 finale），再按一次恢復。
 - `tests/centering.test.js`：手機、平板、桌機、超寬螢幕下，每個看得到 101 的視角都把 101 放在畫面水平中央（誤差 ≤ 2% 寬度），以及圖片失敗時的備用剪影置中。塔位以 `TOWER_X` 表記錄（從素材目測），與 `app.js` 的 `anchorX` 分開維護。
 
 用 `APP_JS=路徑 npm test` 可以對別的版本的 `app.js` 跑同一組測試。
