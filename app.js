@@ -11,7 +11,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v21"
+  BUILD_ID: "20261229-v22"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -151,8 +151,73 @@ function selectView(index, writeUrl) {
 viewButtons.forEach(function (button, index) {
   button.addEventListener("click", function () { selectView(index, true); });
 });
+
+// ── In-page YouTube player ───────────────────────────
+// Video ids come only from this allowlist; the DOM's data-video value is looked up here.
+var VIDEOS = [
+  { id: "UX3xr3rY6v4", title: "台北101 天空塔 四季酒店夜景" },
+  { id: "wziGuHAZyeQ", title: "台北101 環狀飛行 象山到虎山" },
+  { id: "BtuUaZfaWv8", title: "虎山看台北101夜景" },
+  { id: "F8d3zBT_fsU", title: "台北101 連續合成 16:9" }
+];
+var videoModal = document.getElementById("video-modal");
+var videoFrame = document.getElementById("video-frame");
+var videoCloseBtn = document.getElementById("video-close");
+var videoTitleEl = document.getElementById("video-title");
+var videoExternal = document.getElementById("video-external");
+var videoEls = document.querySelectorAll("[data-video]");
+var videoOpener = null;
+var currentVideo = "";
+
+function findVideo(id) {
+  for (var i = 0; i < VIDEOS.length; i++) if (VIDEOS[i].id === id) return VIDEOS[i];
+  return null;
+}
+function isVideoOpen() { return !!videoModal && videoModal.classList.contains("show"); }
+
+function openVideo(id, opener) {
+  var v = findVideo(id);
+  if (!v || !videoModal || !videoFrame) return;
+  if (!isVideoOpen() && opener) videoOpener = opener;
+  currentVideo = v.id;
+  videoFrame.setAttribute("src", "https://www.youtube-nocookie.com/embed/" + v.id + "?autoplay=1&rel=0&playsinline=1");
+  if (videoTitleEl) videoTitleEl.textContent = v.title;
+  if (videoExternal) videoExternal.setAttribute("href", "https://youtu.be/" + v.id);
+  videoEls.forEach(function (el) {
+    el.setAttribute("aria-current", el.dataset.video === v.id ? "true" : "false");
+  });
+  videoModal.classList.add("show");
+  videoModal.setAttribute("aria-hidden", "false");
+  if (videoCloseBtn) videoCloseBtn.focus();
+}
+
+function closeVideo() {
+  if (!isVideoOpen()) return;
+  videoFrame.removeAttribute("src"); // unload: stops playback and network use
+  videoModal.classList.remove("show");
+  videoModal.setAttribute("aria-hidden", "true");
+  currentVideo = "";
+  if (videoOpener && videoOpener.focus) videoOpener.focus();
+  videoOpener = null;
+}
+
+videoEls.forEach(function (el) {
+  el.addEventListener("click", function (event) {
+    if (event && event.preventDefault) event.preventDefault();
+    openVideo(el.dataset.video, el);
+  });
+});
+if (videoCloseBtn) videoCloseBtn.addEventListener("click", closeVideo);
+if (videoModal) {
+  videoModal.addEventListener("click", function (event) {
+    if (event.target === videoModal) closeVideo();
+  });
+}
+
 document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape" && isVideoOpen()) { closeVideo(); return; }
   if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+  if (isVideoOpen()) return;
   var key = event.key.toLowerCase();
   if (/^[1-8]$/.test(key)) selectView(Number(key) - 1, true);
   else {

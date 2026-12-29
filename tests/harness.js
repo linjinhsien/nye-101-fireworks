@@ -31,6 +31,7 @@ function mulberry32(seed) {
   };
 }
 
+const focusLog = [];
 function makeElement(id, extra) {
   const listeners = {};
   const classes = new Set();
@@ -47,6 +48,8 @@ function makeElement(id, extra) {
     },
     setAttribute: (k, v) => { attrs[k] = String(v); },
     getAttribute: (k) => (k in attrs ? attrs[k] : null),
+    removeAttribute: (k) => { delete attrs[k]; },
+    focus: () => { focusLog.push(id); },
     addEventListener: (type, fn) => { (listeners[type] = listeners[type] || []).push(fn); },
     dispatch: (type, ev) => { (listeners[type] || []).forEach((fn) => fn(ev || {})); },
     click: () => el.dispatch("click", {}),
@@ -119,11 +122,13 @@ function createApp(opts = {}) {
   // ── DOM ──
   const fxLog = { arcCounts: new Map() }, bgLog = [];
   const elements = {};
-  ["btn-stop", "timer", "sub", "happy", "hint", "big-num", "debug", "fallback-label", "view-status", "view-switcher", "btn-climax", "btn-preview"]
+  ["video-modal", "video-frame", "video-close", "video-title", "video-external", "btn-stop", "timer", "sub", "happy", "hint", "big-num", "debug", "fallback-label", "view-status", "view-switcher", "btn-climax", "btn-preview"]
     .forEach((id) => { elements[id] = makeElement(id); });
   elements["btn-preview"].textContent = "▶ 預覽倒數";
   elements.bg = makeCanvas("bg", bgLog, clock);
   elements.fx = makeCanvas("fx", fxLog, clock);
+  const VIDEO_IDS = ["UX3xr3rY6v4", "wziGuHAZyeQ", "BtuUaZfaWv8", "F8d3zBT_fsU"];
+  const videoLinks = VIDEO_IDS.map((v) => makeElement("video-" + v, { dataset: { video: v }, click() { const ev = { prevented: false, preventDefault() { ev.prevented = true; } }; this.dispatch("click", ev); return ev; } }));
   const viewButtons = VIEW_IDS.map((v) => makeElement("view-" + v, { dataset: { view: v } }));
   const docListeners = {};
   const offscreenLog = [];
@@ -131,7 +136,7 @@ function createApp(opts = {}) {
   const document = {
     hidden: false,
     getElementById: (id) => elements[id] || null,
-    querySelectorAll: (sel) => (sel === "[data-view]" ? viewButtons : []),
+    querySelectorAll: (sel) => (sel === "[data-view]" ? viewButtons : sel === "[data-video]" ? videoLinks : []),
     createElement: (tag) => (tag === "canvas" ? makeCanvas("offscreen", offscreenLog, clock) : makeElement(tag)),
     addEventListener: (type, fn) => { (docListeners[type] = docListeners[type] || []).push(fn); },
   };
@@ -192,7 +197,7 @@ function createApp(opts = {}) {
 
   const FRAME = 1000 / 60;
   const app = {
-    clock, elements, fxLog, bgLog, offscreenLog, viewButtons, imagesCreated, width, height, startMs,
+    clock, elements, videoLinks, focusLog, VIDEO_IDS, fxLog, bgLog, offscreenLog, viewButtons, imagesCreated, width, height, startMs,
     /** Advance simulated time, running timers and animation frames at 60 fps. */
     advance(ms) {
       const end = clock.now + ms;
@@ -209,6 +214,8 @@ function createApp(opts = {}) {
     advanceTo(t) { if (t > clock.now) app.advance(t - clock.now); },
     pointer(x, y) { elements.fx.dispatch("pointerdown", { button: 0, clientX: x, clientY: y }); },
     key(k) { (docListeners.keydown || []).forEach((fn) => fn({ key: k })); },
+    modalOpen() { return elements["video-modal"].classList.contains("show"); },
+    frameSrc() { return elements["video-frame"].getAttribute("src"); },
     /** Firework draw calls (every particle and rocket head is an arc on #fx) in [from, to). */
     fireworkDraws(from, to) {
       let n = 0;

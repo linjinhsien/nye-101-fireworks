@@ -1,7 +1,8 @@
 # Claude 跨年作品計劃 v2：Web 互動滿天煙火（Sonnet 4.6 接手）
 
 - 日期：2026-12-29（Asia/Taipei）
-- 狀態：**待使用者確認**。本版取代 v1 影片版：作品是 **Web 互動頁**，不是影片。
+- 狀態：**歷史文件（起始計劃）**。實作已偏離，現況規格見 [`../spec/web-app-spec.md`](../spec/web-app-spec.md)（含差異表），待辦見 [`../tasks.md`](../tasks.md)。以下內文保留原樣。
+- 原狀態：待使用者確認。本版取代 v1 影片版：作品是 **Web 互動頁**，不是影片。
 - 投稿：Taipei Claude Meetup Year End Party 跨年作品，**2026-12-30 20:00 Asia/Taipei 截止**
   - 投稿頁：https://paul-learning.dev/claude-demo-day/submit.html
   - 填：作品名稱、暱稱、類型、作品網址（部署到 GitHub Pages／Vercel／Claude Artifact 皆可）
