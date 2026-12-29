@@ -12,7 +12,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v10"
+  BUILD_ID: "20261229-v11"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -79,9 +79,9 @@ var assetSettled = false;
 // Original main, three photo viewpoints, and preserved v8 panorama.
 var VIEWS = [
   { id: "main", url: CONFIG.ASSET_101_URL, label: "主畫面", caption: "原主畫面｜v7 直式夜景・煙火模擬" },
-  { id: "breeze", url: CONFIG.ASSET_BREEZE_URL, label: "微風南山12樓", caption: "微風南山12樓｜白天實照・煙火模擬" },
-  { id: "cathay", url: CONFIG.ASSET_CATHAY_URL, label: "國泰置地19樓", caption: "國泰置地19樓｜原始校對標註照・煙火模擬" },
-  { id: "wtc", url: CONFIG.ASSET_WTC_URL, label: "世貿街景", caption: "世貿街景｜雨天實照・煙火模擬" },
+  { id: "breeze", url: CONFIG.ASSET_BREEZE_URL, label: "夜景・正面", caption: "夜景正面｜101 居中對稱夜景" },
+  { id: "cathay", url: CONFIG.ASSET_CATHAY_URL, label: "夜景・側面", caption: "夜景側面｜101 與信義區群樓夜景" },
+  { id: "wtc", url: CONFIG.ASSET_WTC_URL, label: "夜景・俯瞰", caption: "夜景俯瞰｜101 塔頂鳥瞰夜景" },
   { id: "panorama", url: CONFIG.ASSET_PANORAMA_URL, label: "新版全景", caption: "v8 全景｜既有景觀・煙火模擬" }
 ];
 var activeView = 0;
