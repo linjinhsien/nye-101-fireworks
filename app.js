@@ -5,7 +5,7 @@
 // ── CONFIG (唯一替換點) ──────────────────────────────
 var CONFIG = {
   ASSET_101_URL: "./assets/taipei101.webp",
-  ASSET_BREEZE_URL: "./assets/breeze-nanshan-11923.webp",
+  ASSET_BREEZE_URL: "",
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
@@ -112,25 +112,6 @@ function loadAsset() {
 }
 loadAsset();
 
-// ── Breeze Nanshan 12F photo loading ─────────────────
-var imgBreeze = null;
-var imgBreezeLoaded = false;
-
-function loadBreezeAsset() {
-  var url = CONFIG.ASSET_BREEZE_URL;
-  if (!url || (!url.startsWith("http") && !url.startsWith("./"))) return;
-  var img = new Image();
-  img.onload = function () {
-    imgBreeze = img;
-    imgBreezeLoaded = true;
-    needBgRedraw = true;
-  };
-  img.onerror = function () {
-    console.warn("[nye-101] Breeze photo load failed");
-  };
-  img.src = url;
-}
-loadBreezeAsset();
 
 // ── Stars ────────────────────────────────────────────
 var stars = [];
@@ -162,10 +143,12 @@ function drawFallback101(c) {
   c.strokeStyle = "#3a4766";
   c.lineWidth = 1;
 
+  // 101 base platform
   var fbw = bw * 2.4;
   var fbh = totalH * 0.06;
   c.fillRect(cx - fbw / 2, base - fbh, fbw, fbh);
 
+  // 101 tower: 8 tiered sections (each slightly narrower)
   var y = base - fbh;
   var sections = 8;
   var secH = totalH * 0.085;
@@ -182,7 +165,6 @@ function drawFallback101(c) {
     c.fill();
     c.stroke();
 
-    // flared edges
     if (i > 0) {
       c.beginPath();
       c.moveTo(cx - sw / 2 - bw * 0.18, y);
@@ -193,7 +175,6 @@ function drawFallback101(c) {
       c.stroke();
     }
 
-    // warm window lights
     c.fillStyle = "rgba(255,220,130,0.3)";
     for (var r = 0; r < 3; r++) {
       var ry = y - secH * (0.25 + r * 0.25);
@@ -236,166 +217,52 @@ function drawFallback101(c) {
 
   c.restore();
 
-  // city skyline
+  // Ground plane only (no fake buildings — P0-1 地理誠實)
   c.save();
   c.fillStyle = "#0f0f28";
   var skyY = base - fbh * 0.2;
-  c.beginPath();
-  c.moveTo(0, H);
-  c.lineTo(0, skyY);
-  var bldgs = 35;
-  for (var bi = 0; bi <= bldgs; bi++) {
-    var bx = (W / bldgs) * bi;
-    var bhRand = (Math.sin(bi * 7.3 + 42) * 0.5 + 0.5);
-    var bh = bhRand * H * 0.07 + H * 0.012;
-    var dist101 = Math.abs(bx - cx) / (W * 0.5);
-    var sc = Math.max(0.3, 1 - dist101 * 0.5);
-    if (Math.abs(bx - cx) > bw * 2.8) {
-      c.lineTo(bx, skyY - bh * sc);
-      c.lineTo(bx + W / bldgs * 0.75, skyY - bh * sc);
-      c.lineTo(bx + W / bldgs * 0.75, skyY - bh * sc * 0.35);
-    } else {
-      c.lineTo(bx, skyY);
-    }
-  }
-  c.lineTo(W, skyY);
-  c.lineTo(W, H);
-  c.closePath();
-  c.fill();
+  c.fillRect(0, skyY, W, H - skyY);
   c.restore();
 
-  // Nanshan Plaza tower (green, right of 101) + Breeze podium at base
-  var nsX = cx + bw * 4.5;
-  var nsW = bw * 1.4;
-  var nsH = totalH * 0.42;
+  // Nanshan Plaza tower: 272m real, 101=508m → ~53% height
+  // Positioned to the right of 101, nearly straight sides with slight taper
+  var nsX = cx + bw * 4.2;
+  var nsW = bw * 1.1;
+  var nsH = totalH * 0.53;
   var nsBase = base - fbh;
   c.save();
-  c.fillStyle = "#1a3328";
-  c.strokeStyle = "#2a5544";
-  c.lineWidth = 1;
-  // tapered top
+  // dark green glass facade
+  var nsGrad = c.createLinearGradient(nsX - nsW / 2, nsBase - nsH, nsX + nsW / 2, nsBase);
+  nsGrad.addColorStop(0, "#1a3a2a");
+  nsGrad.addColorStop(0.5, "#1e4433");
+  nsGrad.addColorStop(1, "#162e22");
+  c.fillStyle = nsGrad;
+  // nearly straight tower, top ~90% of bottom width
   c.beginPath();
   c.moveTo(nsX - nsW / 2, nsBase);
-  c.lineTo(nsX - nsW * 0.35, nsBase - nsH);
-  c.lineTo(nsX + nsW * 0.35, nsBase - nsH);
+  c.lineTo(nsX - nsW * 0.45, nsBase - nsH);
+  c.lineTo(nsX + nsW * 0.45, nsBase - nsH);
   c.lineTo(nsX + nsW / 2, nsBase);
   c.closePath();
   c.fill();
+  c.strokeStyle = "#2a5544";
+  c.lineWidth = 1;
   c.stroke();
-  // green window bands
-  c.fillStyle = "rgba(100,180,130,0.2)";
-  for (var gi = 0; gi < 8; gi++) {
-    var gy = nsBase - nsH * 0.1 - gi * nsH * 0.1;
-    var gw2 = nsW * (0.48 - gi * 0.012);
-    c.fillRect(nsX - gw2, gy, gw2 * 2, nsH * 0.06);
+  // horizontal green glass bands
+  for (var gi = 0; gi < 12; gi++) {
+    var gFrac = gi / 12;
+    var gy = nsBase - nsH * 0.05 - gFrac * nsH * 0.88;
+    var gTaper = 0.5 - gFrac * 0.025;
+    c.fillStyle = "rgba(80,170,120,0.15)";
+    c.fillRect(nsX - nsW * gTaper, gy, nsW * gTaper * 2, nsH * 0.04);
   }
-  c.restore();
-  // Breeze podium at base of Nanshan Plaza
-  var bpX = nsX - nsW * 0.7;
-  var bpY = nsBase - totalH * 0.11;
-  var bpW = nsW * 1.4;
-  var bpH = totalH * 0.11;
-  drawBreezePodium(c, bpX, bpY, bpW, bpH);
-}
-
-// ── Draw Breeze Nanshan podium overlay ───────────────
-// Breeze Nanshan is the retail podium (~12F) at the base of the
-// Nanshan Plaza green tower. White horizontal layered facade,
-// warm window lights, rooftop setback.
-function drawBreezePodium(c, bx, by, bw, bh) {
-  // bx,by = top-left of podium; bw,bh = width,height
-  c.save();
-
-  // main body — white/light gray horizontal layers
-  var floors = 6;
-  var floorH = bh / floors;
-  for (var f = 0; f < floors; f++) {
-    var fy = by + f * floorH;
-    // slight inset per floor (setback at top)
-    var inset = f < floors - 2 ? 0 : (f - floors + 3) * bw * 0.04;
-    var fw = bw - inset * 2;
-    var fx = bx + inset;
-
-    // facade panel
-    c.fillStyle = f % 2 === 0 ? "rgba(210,215,225,0.85)" : "rgba(195,200,212,0.80)";
-    c.fillRect(fx, fy, fw, floorH - 1);
-
-    // horizontal band line
-    c.fillStyle = "rgba(240,240,245,0.5)";
-    c.fillRect(fx, fy, fw, 1.5);
-
-    // warm window lights
-    c.fillStyle = "rgba(255,220,150,0.6)";
-    var winCount = Math.max(3, Math.floor(fw / (bw * 0.12)));
-    var winW = fw * 0.06;
-    var winH = floorH * 0.45;
-    var winGap = (fw - winCount * winW) / (winCount + 1);
-    for (var wi = 0; wi < winCount; wi++) {
-      var wx = fx + winGap + wi * (winW + winGap);
-      var wy = fy + floorH * 0.3;
-      c.fillRect(wx, wy, winW, winH);
-    }
-  }
-
-  // rooftop edge line
-  c.fillStyle = "rgba(180,185,195,0.7)";
-  c.fillRect(bx, by, bw, 2);
-
-  // subtle shadow at base
-  c.fillStyle = "rgba(0,0,0,0.2)";
-  c.fillRect(bx, by + bh, bw, 3);
-
-  // "微風南山" label
-  var labelSize = Math.max(8, Math.min(bw * 0.14, 14));
-  c.font = "bold " + labelSize + "px 'Noto Sans TC',sans-serif";
-  c.textAlign = "center";
-  c.textBaseline = "middle";
-  c.fillStyle = "rgba(255,230,180,0.9)";
-  c.fillText("\u5FAE\u98A8\u5357\u5C71", bx + bw * 0.5, by + bh * 0.15);
-
-  c.restore();
-}
-
-// ── Draw Breeze PiP (picture-in-picture inset) ──────
-function drawBreezePiP(c, cx, cy, pipW) {
-  if (!imgBreezeLoaded || !imgBreeze) return;
-  var iw = imgBreeze.naturalWidth;
-  var ih = imgBreeze.naturalHeight;
-  var pipH = pipW * (ih / iw);
-  var px = cx - pipW / 2;
-  var py = cy - pipH;
-  var r = Math.max(4, pipW * 0.04);
-  var border = Math.max(2, pipW * 0.015);
-
-  c.save();
-  // shadow
-  c.shadowColor = "rgba(0,0,0,0.5)";
-  c.shadowBlur = 8;
-  c.shadowOffsetY = 3;
-
-  // border
-  c.fillStyle = "rgba(255,255,255,0.85)";
-  roundRect(c, px - border, py - border, pipW + border * 2, pipH + border * 2, r + border);
-  c.fill();
-
-  c.shadowColor = "transparent";
-
-  // clip rounded rect for image
-  c.beginPath();
-  roundRect(c, px, py, pipW, pipH, r);
-  c.clip();
-  c.drawImage(imgBreeze, px, py, pipW, pipH);
-
-  c.restore();
-
-  // label below
-  var labelSize = Math.max(8, Math.min(pipW * 0.08, 13));
-  c.save();
-  c.font = labelSize + "px 'Noto Sans TC',sans-serif";
+  // "南山廣場" label
+  var nsLabelSize = Math.max(7, Math.min(nsW * 0.3, 11));
+  c.font = nsLabelSize + "px 'Noto Sans TC',sans-serif";
   c.textAlign = "center";
   c.textBaseline = "top";
-  c.fillStyle = "rgba(255,230,180,0.9)";
-  c.fillText("\u5FAE\u98A8\u5357\u5C71 12F \u5BE6\u62CD", cx, py + pipH + border + 3);
+  c.fillStyle = "rgba(130,200,160,0.6)";
+  c.fillText("\u5357\u5C71\u5EE3\u5834", nsX, nsBase - nsH - nsLabelSize - 2);
   c.restore();
 }
 
@@ -406,7 +273,6 @@ function drawCoverBackdrop(c, img, iw, ih) {
   if (typeof c.filter === "string") c.filter = "blur(28px) brightness(0.4) saturate(0.7)";
   c.drawImage(img, (W - cw) / 2, H - ch, cw, ch);
   c.restore();
-  // navy tint so the backdrop matches the photo's night sky
   c.fillStyle = typeof c.filter === "string" ? "rgba(5,12,45,0.35)" : "rgba(5,10,35,0.6)";
   c.fillRect(0, 0, W, H);
 }
@@ -442,21 +308,6 @@ function drawFeathered(c, img, dx, dy, dw, dh, sides, top) {
   }
   c.drawImage(featherCanvas, dx, dy, dw, dh);
 }
-
-function roundRect(c, x, y, w, h, r) {
-  c.beginPath();
-  c.moveTo(x + r, y);
-  c.lineTo(x + w - r, y);
-  c.quadraticCurveTo(x + w, y, x + w, y + r);
-  c.lineTo(x + w, y + h - r);
-  c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  c.lineTo(x + r, y + h);
-  c.quadraticCurveTo(x, y + h, x, y + h - r);
-  c.lineTo(x, y + r);
-  c.quadraticCurveTo(x, y, x + r, y);
-  c.closePath();
-}
-
 // ── Draw background (static layer) ──────────────────
 function drawBg(t) {
   if (!needBgRedraw) return;
@@ -496,29 +347,9 @@ function drawBg(t) {
       bgCtx.drawImage(img101, dx, dy, dw, dh);
     }
 
-    // PiP inset: Breeze 12F daytime photo, bottom-left corner so it
-    // doesn't cover 101 or the neighbouring towers.
-    var pipW = Math.round(Math.min(Math.max(84, W * 0.13), 180));
-    var pipH = pipW * (imgBreezeLoaded ? imgBreeze.naturalHeight / imgBreeze.naturalWidth : 1.33);
-    var margin = Math.max(12, W * 0.02);
-    var labelGap = 22;
-    var pipCx = margin + pipW / 2;
-    var pipBottom = H - margin - labelGap - (W <= 640 ? Math.max(H * 0.08, 52) + 44 : 0);
-    if (pipBottom - pipH < H * 0.3) pipBottom = H * 0.3 + pipH;
-    drawBreezePiP(bgCtx, pipCx, pipBottom, pipW);
-
     if (fallbackLabel) fallbackLabel.style.display = "none";
   } else {
     drawFallback101(bgCtx);
-
-    // PiP inset in fallback mode too
-    if (imgBreezeLoaded) {
-      var fpipW = Math.max(80, W * 0.18);
-      var fpipCx = W * 0.78;
-      var fpipCy = H * 0.72;
-      drawBreezePiP(bgCtx, fpipCx, fpipCy, fpipW);
-    }
-
     if (fallbackLabel && assetSettled) fallbackLabel.style.display = "";
   }
 }
@@ -913,6 +744,7 @@ function updateCountdown() {
     bigNumEl.classList.remove("show");
     if (!newYearTriggered) {
       newYearTriggered = true;
+      if (!previewing) realNewYearFinalePlayed = true;
       happyEl.classList.add("show");
       hintEl.style.opacity = "0";
       startFinale();
@@ -946,9 +778,14 @@ function updateCountdown() {
     bigNumEl.classList.remove("show");
   }
 
-  // ramp up near midnight
+  // ramp up: 21:00–23:59 gradually increases launch rate
+  // last 3h (10800s): rate×1.0→1.5; last 60s: fast ramp to max
   if (diff < 60000) {
     autoInterval = Math.max(100, diff / 80);
+  } else if (diff < 10800000) {
+    var progress = 1 - diff / 10800000;
+    var rateBoost = 1 + progress * 0.5;
+    autoInterval = (1000 / T().rate) / rateBoost;
   }
 }
 
@@ -958,6 +795,7 @@ function pad(n) { return n < 10 ? "0" + n : "" + n; }
 var REAL_TARGET = TARGET;
 var previewing = false;
 var previewEndTimer = 0;
+var realNewYearFinalePlayed = false;
 var previewBtn = document.getElementById("btn-preview");
 var PREVIEW_LABEL = previewBtn ? previewBtn.textContent : "";
 
@@ -985,10 +823,11 @@ function endPreview() {
   stopFinale();
   previewing = false;
   TARGET = REAL_TARGET;
-  // if the real new year already passed, don't replay the finale
-  newYearTriggered = REAL_TARGET <= Date.now();
-  isNewYear = newYearTriggered;
-  happyEl.classList.toggle("show", newYearTriggered);
+  var realPassed = REAL_TARGET <= Date.now();
+  isNewYear = realPassed;
+  // restore real finale state: only mark triggered if it actually played for real
+  newYearTriggered = realNewYearFinalePlayed;
+  happyEl.classList.toggle("show", realPassed && realNewYearFinalePlayed);
   bigNumEl.classList.remove("show");
   setPreviewUi(false);
   updateCountdown();
@@ -1000,17 +839,17 @@ if (previewBtn) {
   });
 }
 
-// ── Climax button ────────────────────────────────────
+// ── Climax button (triggers full finale) ────────────
 var climaxBtn = document.getElementById("btn-climax");
 function syncClimaxUi() {
   if (!climaxBtn) return;
-  var on = isClimax();
+  var on = isClimax() || isFinale;
   climaxBtn.classList.toggle("active", on);
   climaxBtn.setAttribute("aria-pressed", on ? "true" : "false");
 }
 if (climaxBtn) {
   climaxBtn.addEventListener("click", function () {
-    // extend (never shorten) any running climax, incl. finale W5
+    startFinale();
     climaxEnd = Math.max(climaxEnd, Date.now() + 8000);
     syncClimaxUi();
   });
