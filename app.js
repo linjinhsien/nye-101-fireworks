@@ -9,10 +9,14 @@ var CONFIG = {
   ASSET_BREEZE_URL: "./assets/breeze-nanshan-11923.webp",
   ASSET_CATHAY_URL: "./assets/cathay-19f-reference.webp",
   ASSET_WTC_URL: "./assets/wtc-reference.webp",
+  ASSET_FLOW1_URL: "./assets/flow-night-1.webp",
+  ASSET_FLOW2_URL: "./assets/flow-night-2.webp",
+  ASSET_FLOW3_URL: "./assets/flow-night-3.webp",
+  ASSET_FLOW4_URL: "./assets/flow-night-4.webp",
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v11"
+  BUILD_ID: "20261229-v12"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -82,6 +86,10 @@ var VIEWS = [
   { id: "breeze", url: CONFIG.ASSET_BREEZE_URL, label: "夜景・正面", caption: "夜景正面｜101 居中對稱夜景" },
   { id: "cathay", url: CONFIG.ASSET_CATHAY_URL, label: "夜景・側面", caption: "夜景側面｜101 與信義區群樓夜景" },
   { id: "wtc", url: CONFIG.ASSET_WTC_URL, label: "夜景・俯瞰", caption: "夜景俯瞰｜101 塔頂鳥瞰夜景" },
+  { id: "flow1", url: CONFIG.ASSET_FLOW1_URL, label: "Flow・信義", caption: "Flow 夜景一｜信義區近景・101 塔身夜光" },
+  { id: "flow2", url: CONFIG.ASSET_FLOW2_URL, label: "Flow・國泰", caption: "Flow 夜景二｜國泰方向望 101 與群樓" },
+  { id: "flow3", url: CONFIG.ASSET_FLOW3_URL, label: "Flow・世貿", caption: "Flow 夜景三｜世貿站前聖誕燈飾夜景" },
+  { id: "flow4", url: CONFIG.ASSET_FLOW4_URL, label: "Flow・街景", caption: "Flow 夜景四｜101 雲霧街景與四季酒店" },
   { id: "panorama", url: CONFIG.ASSET_PANORAMA_URL, label: "新版全景", caption: "v8 全景｜既有景觀・煙火模擬" }
 ];
 var activeView = 0;
@@ -150,7 +158,7 @@ viewButtons.forEach(function (button, index) {
 });
 document.addEventListener("keydown", function (event) {
   if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
-  if (/^[1-5]$/.test(event.key)) selectView(Number(event.key) - 1, true);
+  if (/^[1-9]$/.test(event.key)) selectView(Number(event.key) - 1, true);
 });
 var initialView = VIEWS.findIndex(function (view) { return view.id === params.get("view"); });
 selectView(initialView < 0 ? 0 : initialView, false);
