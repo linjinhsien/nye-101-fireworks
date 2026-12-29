@@ -1,0 +1,11 @@
+{
+  "name": "nye-101-fireworks",
+  "private": true,
+  "description": "Taipei 101 New Year fireworks (static site). Tests use only Node built-ins.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

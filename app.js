@@ -11,7 +11,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v16"
+  BUILD_ID: "20261229-v17"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -648,13 +648,16 @@ function updateRockets(dt) {
 // ── Update & render particles ────────────────────────
 function updateParticles(dt) {
   var dtF = dt * 0.06;
+  // Final countdown: fade leftover sparks out within ~0.5 s so the big
+  // numbers appear over a clear sky.
+  var silence = inFinalCountdown();
   for (var i = liveCount - 1; i >= 0; i--) {
     px[i] += pvx[i] * dtF;
     py[i] += pvy[i] * dtF;
     pvy[i] += pgrav[i] * dtF;
     pvx[i] *= 0.987;
     pvy[i] *= 0.987;
-    plife[i] -= pdecay[i] * dtF;
+    plife[i] -= (silence ? Math.max(pdecay[i] * 4, 0.04) : pdecay[i]) * dtF;
 
     if (plife[i] <= 0 || py[i] > H + 20 || px[i] < -50 || px[i] > W + 50) {
       removeParticle(i);
