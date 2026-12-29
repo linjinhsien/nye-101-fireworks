@@ -8,7 +8,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v3"
+  BUILD_ID: "20261229-v4"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -268,10 +268,9 @@ function drawBg(t) {
   if (img101Loaded && !useFallback) {
     var iw = img101.naturalWidth;
     var ih = img101.naturalHeight;
-    var targetH = H * 0.85;
-    var ratio = targetH / ih;
+    var ratio = Math.min(W / iw, H / ih);
     var dw = iw * ratio;
-    var dh = targetH;
+    var dh = ih * ratio;
     var dx = (W - dw) / 2;
     var dy = H - dh;
     bgCtx.drawImage(img101, dx, dy, dw, dh);
