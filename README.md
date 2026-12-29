@@ -10,13 +10,13 @@ Canvas 互動滿天煙火頁面，依 [plan v2](docs/plan/plan-web-fireworks-v2.
 - Finale 六波（58s：Ring→Peony→Willow→Heart→高潮→收尾）
 - 效能分級 T0-T3（桌機/手機/低階）、FPS 閘門自動降載
 - SoA TypedArray 物件池（主迴圈無 new/push/splice）
-- `CONFIG.ASSET_101_URL` 唯一替換點：載入實景圖或 fallback 程序剪影（標「示意視角」）
+- 四個觀賞視角：主畫面、微風南山12樓、國泰置地19樓、世貿街景；底部按鈕或鍵盤 1–4 切換，保留倒數和煙火狀態。暫未完成原定九觀賞點。載入失敗保留原畫面或顯示有標示的程序剪影。
 - 點擊/觸控施放（Pointer Events、節流 120ms/200ms）
 - 跨年倒數 → ≤10s 大數字 → 歸零 finale＋「新年快樂」
 - 「▶ 預覽倒數」按鈕（評審可看 finale；再按一次「■ 結束預覽」或 finale 結束後自動回到真實倒數）
 - 「高潮齊射」按鈕（8 秒高密度齊射，可連按延長，不會截斷 finale 高潮段）
 - `prefers-reduced-motion` 支援
-- URL 參數：`?debug=1`、`?tier=0..3`、`?t=N`（模擬倒數秒）、`?finale=1`
+- URL 參數：`?debug=1`、`?tier=0..3`、`?t=N`（模擬倒數秒）、`?finale=1`、`?view=main|breeze|cathay|wtc`
 
 ## 檔案結構
 
@@ -25,7 +25,10 @@ index.html          主頁面（無 inline script/style）
 style.css           樣式
 app.js              所有邏輯
 assets/
-  taipei101.webp    台北 101 夜景背景（228 KB，keyframe-sky.png 壓縮）
+  taipei101.webp             現有 v8 全景主畫面
+  breeze-nanshan-11923.webp  微風南山12樓白天實拍
+  cathay-19f-reference.webp  國泰置地19樓校對標註照
+  wtc-reference.webp         世貿雨天街景實拍
 docs/
   README.md         GCS 專案夾說明
   plan/             計劃文件（v1 影片版 + v2 Web 版）
@@ -43,4 +46,8 @@ python3 -m http.server 8888
 
 ## 素材來源
 
-- `assets/taipei101.webp`：來自 `gs://crested-polygon-496111-v5-private-20261226/2026-12-21/taipei101/keyframe-sky.png`，以 Pillow 壓縮為 WebP（quality 82、941×1672、228 KB）
+- `assets/taipei101.webp`：保留 v8 的 `taipei101-skytower-fourseasons.png` 全景背景（1200×800 WebP）。
+- `assets/breeze-nanshan-11923.webp`：既有 `docs/breeze-nanshan-11923.webp`，內容完全相同。
+- `assets/cathay-19f-reference.webp`：使用者 2026-12-29 上傳的 `12137.jpg`，保留建築校對標註，轉 WebP 去除 EXIF。
+- `assets/wtc-reference.webp`：使用者 2026-12-29 上傳的世貿街景照片，轉 WebP 去除 EXIF。
+- 兩個白天照片及雨天街景保留來源時間/遮擋，顯示為實照上的模擬煙火；以顯示層輕微暗化，不生成或修改建築。原定九觀賞點尚待素材。

@@ -5,11 +5,13 @@
 // ── CONFIG (唯一替換點) ──────────────────────────────
 var CONFIG = {
   ASSET_101_URL: "./assets/taipei101.webp",
-  ASSET_BREEZE_URL: "",
+  ASSET_BREEZE_URL: "./assets/breeze-nanshan-11923.webp",
+  ASSET_CATHAY_URL: "./assets/cathay-19f-reference.webp",
+  ASSET_WTC_URL: "./assets/wtc-reference.webp",
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v8"
+  BUILD_ID: "20261229-v8-fourviews"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -73,45 +75,83 @@ var img101Loaded = false;
 var useFallback = true;
 var assetSettled = false;
 
-function loadAsset() {
-  var url = CONFIG.ASSET_101_URL;
-  if (!url || (!url.startsWith("http") && !url.startsWith("./"))) {
-    useFallback = true;
-    assetSettled = true;
+// Four actual backgrounds; never synthesize or reposition the buildings.
+var VIEWS = [
+  { id: "main", url: CONFIG.ASSET_101_URL, label: "主畫面", caption: "主畫面｜既有景觀・煙火模擬" },
+  { id: "breeze", url: CONFIG.ASSET_BREEZE_URL, label: "微風南山12樓", caption: "微風南山12樓｜白天實照・煙火模擬" },
+  { id: "cathay", url: CONFIG.ASSET_CATHAY_URL, label: "國泰置地19樓", caption: "國泰置地19樓｜原始校對標註照・煙火模擬" },
+  { id: "wtc", url: CONFIG.ASSET_WTC_URL, label: "世貿街景", caption: "世貿街景｜雨天實照・煙火模擬" }
+];
+var activeView = 0;
+var viewRequest = 0;
+var viewCache = [];
+var viewStatus = document.getElementById("view-status");
+var viewButtons = document.querySelectorAll("[data-view]");
+var viewSwitcher = document.getElementById("view-switcher");
+
+function syncViewUi(index, message) {
+  viewButtons.forEach(function (button, i) {
+    button.setAttribute("aria-pressed", i === index ? "true" : "false");
+  });
+  viewStatus.textContent = message || VIEWS[index].caption;
+}
+
+function selectView(index, writeUrl) {
+  if (index < 0 || index >= VIEWS.length) return;
+  var request = ++viewRequest;
+  var view = VIEWS[index];
+  var timer;
+  viewSwitcher.setAttribute("aria-busy", "true");
+  if (viewCache[index]) {
+    finish(viewCache[index]);
     return;
   }
+  viewStatus.textContent = "載入 " + view.label + "…";
   var img = new Image();
-  var timedOut = false;
-  var timer = setTimeout(function () {
-    timedOut = true;
-    img.onload = img.onerror = null;
-    img.src = "";
-    console.warn("[nye-101] Asset timeout, using fallback");
-    useFallback = true;
-    assetSettled = true;
-    needBgRedraw = true;
-  }, CONFIG.ASSET_TIMEOUT_MS);
-  img.onload = function () {
-    if (timedOut) return;
+  function finish(loaded) {
+    if (request !== viewRequest) return;
     clearTimeout(timer);
-    img101 = img;
+    activeView = index;
+    img101 = loaded;
     img101Loaded = true;
     useFallback = false;
     assetSettled = true;
     needBgRedraw = true;
-  };
-  img.onerror = function () {
-    if (timedOut) return;
+    syncViewUi(activeView);
+    viewSwitcher.setAttribute("aria-busy", "false");
+    if (writeUrl) {
+      var next = new URL(location.href);
+      next.searchParams.set("view", view.id);
+      history.replaceState(null, "", next);
+    }
+  }
+  function fail() {
+    if (request !== viewRequest) return;
     clearTimeout(timer);
-    console.warn("[nye-101] Asset load failed, using fallback");
-    useFallback = true;
+    img.onload = img.onerror = null;
     assetSettled = true;
     needBgRedraw = true;
+    viewSwitcher.setAttribute("aria-busy", "false");
+    syncViewUi(activeView, view.label + " 載入失敗" + (img101Loaded ? "，保留目前畫面" : "，使用示意背景"));
+  }
+  img.onload = function () {
+    viewCache[index] = img;
+    finish(img);
   };
-  img.src = url;
+  img.onerror = fail;
+  timer = setTimeout(fail, CONFIG.ASSET_TIMEOUT_MS);
+  img.src = view.url;
 }
-loadAsset();
 
+viewButtons.forEach(function (button, index) {
+  button.addEventListener("click", function () { selectView(index, true); });
+});
+document.addEventListener("keydown", function (event) {
+  if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+  if (/^[1-4]$/.test(event.key)) selectView(Number(event.key) - 1, true);
+});
+var initialView = VIEWS.findIndex(function (view) { return view.id === params.get("view"); });
+selectView(initialView < 0 ? 0 : initialView, false);
 
 // ── Stars ────────────────────────────────────────────
 var stars = [];
@@ -347,6 +387,12 @@ function drawBg(t) {
       bgCtx.drawImage(img101, dx, dy, dw, dh);
     }
 
+    // A subtle display-only tint gives simulated fireworks contrast on daytime photos.
+    // The original WebP pixels and building geometry remain unchanged.
+    if (activeView !== 0) {
+      bgCtx.fillStyle = "rgba(5,12,35,0.26)";
+      bgCtx.fillRect(0, 0, W, H);
+    }
     if (fallbackLabel) fallbackLabel.style.display = "none";
   } else {
     drawFallback101(bgCtx);
