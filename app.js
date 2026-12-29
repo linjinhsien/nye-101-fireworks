@@ -11,7 +11,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v19"
+  BUILD_ID: "20261229-v21"
 };
 
 // ── URL params ───────────────────────────────────────
