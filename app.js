@@ -5,18 +5,13 @@
 // ── CONFIG (唯一替換點) ──────────────────────────────
 var CONFIG = {
   ASSET_101_URL: "./assets/taipei101-v7-main.webp",
-  ASSET_PANORAMA_URL: "./assets/taipei101.webp",
   ASSET_BREEZE_URL: "./assets/breeze-nanshan-11923.webp",
   ASSET_CATHAY_URL: "./assets/cathay-19f-reference.webp",
   ASSET_WTC_URL: "./assets/wtc-reference.webp",
-  ASSET_FLOW1_URL: "./assets/flow-night-1.webp",
-  ASSET_FLOW2_URL: "./assets/flow-night-2.webp",
-  ASSET_FLOW3_URL: "./assets/flow-night-3.webp",
-  ASSET_FLOW4_URL: "./assets/flow-night-4.webp",
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v13"
+  BUILD_ID: "20261229-v14"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -80,21 +75,16 @@ var img101Loaded = false;
 var useFallback = true;
 var assetSettled = false;
 
-// Preserve all nine v12 views; append four independent user-supplied night references.
+// Eight distinct night views; retain the original user-provided copies of the four Flow scenes.
 var VIEWS = [
   { id: "main", url: CONFIG.ASSET_101_URL, label: "主畫面", caption: "原主畫面｜v7 直式夜景・煙火模擬" },
   { id: "breeze", url: CONFIG.ASSET_BREEZE_URL, label: "夜景・正面", caption: "夜景正面｜101 居中對稱夜景" },
   { id: "cathay", url: CONFIG.ASSET_CATHAY_URL, label: "夜景・側面", caption: "夜景側面｜101 與信義區群樓夜景" },
   { id: "wtc", url: CONFIG.ASSET_WTC_URL, label: "夜景・俯瞰", caption: "夜景俯瞰｜101 塔頂鳥瞰夜景" },
-  { id: "flow1", url: CONFIG.ASSET_FLOW1_URL, label: "Flow・信義", caption: "Flow 夜景一｜信義區近景・101 塔身夜光" },
-  { id: "flow2", url: CONFIG.ASSET_FLOW2_URL, label: "Flow・國泰", caption: "Flow 夜景二｜國泰方向望 101 與群樓" },
-  { id: "flow3", url: CONFIG.ASSET_FLOW3_URL, label: "Flow・世貿", caption: "Flow 夜景三｜世貿站前聖誕燈飾夜景" },
-  { id: "flow4", url: CONFIG.ASSET_FLOW4_URL, label: "Flow・街景", caption: "Flow 夜景四｜101 雲霧街景與四季酒店" },
-  { id: "panorama", url: CONFIG.ASSET_PANORAMA_URL, label: "新版全景", caption: "v8 全景｜既有景觀・煙火模擬" },
+  {"id":"breeze-night","url":"./assets/v12-breeze-night-12413.webp","label":"微風12F夜景","caption":"微風南山12F｜夜景示意・煙火模擬","userNight":true},
   {"id":"cathay-night","url":"./assets/v12-cathay-night-12410.webp","label":"國泰19F夜景","caption":"國泰置地19F｜夜景・煙火模擬","userNight":true},
-  {"id":"rain-night","url":"./assets/v12-rainy-street-night-12411.webp","label":"雨夜街景","caption":"世貿雨夜街景｜101 雲霧與四季酒店・煙火模擬","userNight":true},
   {"id":"wtc-exit4","url":"./assets/v12-wtc-exit4-night-12412.webp","label":"世貿4號出口","caption":"世貿站4號出口｜101 隱於霧中・天空煙火示意","userNight":true,"fogged101":true},
-  {"id":"breeze-night","url":"./assets/v12-breeze-night-12413.webp","label":"微風12F夜景","caption":"微風南山12F｜夜景示意・煙火模擬","userNight":true}
+  {"id":"rain-night","url":"./assets/v12-rainy-street-night-12411.webp","label":"雨夜街景","caption":"世貿雨夜街景｜101 雲霧與四季酒店・煙火模擬","userNight":true}
 ];
 var activeView = 0;
 var viewRequest = 0;
@@ -164,11 +154,18 @@ viewButtons.forEach(function (button, index) {
 document.addEventListener("keydown", function (event) {
   if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
   var key = event.key.toLowerCase();
-  if (/^[1-9]$/.test(key)) selectView(Number(key) - 1, true);
-  else if (key === "0") selectView(9, true);
-  else if (key === "a" || key === "b" || key === "c") selectView(10 + "abc".indexOf(key), true);
+  if (/^[1-8]$/.test(key)) selectView(Number(key) - 1, true);
+  else {
+    // Preserve the four v13 keyboard aliases after deduplication.
+    var alias = { "0": "cathay-night", a: "rain-night", b: "wtc-exit4", c: "breeze-night" }[key];
+    if (alias) selectView(VIEWS.findIndex(function (view) { return view.id === alias; }), true);
+  }
 });
-var initialView = VIEWS.findIndex(function (view) { return view.id === params.get("view"); });
+// Old Flow links resolve to the identical user-supplied copies. The retired daylight view opens main.
+var legacyViews = { flow1: "breeze-night", flow2: "cathay-night", flow3: "wtc-exit4", flow4: "rain-night", panorama: "main" };
+var requestedView = params.get("view");
+if (Object.prototype.hasOwnProperty.call(legacyViews, requestedView)) requestedView = legacyViews[requestedView];
+var initialView = VIEWS.findIndex(function (view) { return view.id === requestedView; });
 selectView(initialView < 0 ? 0 : initialView, false);
 
 // ── Stars ────────────────────────────────────────────
@@ -424,7 +421,7 @@ function drawBg(t) {
 
     // A subtle display-only tint gives simulated fireworks contrast on daytime photos.
     // The original WebP pixels and building geometry remain unchanged.
-    if (activeView !== 0 && VIEWS[activeView].id !== "panorama" && !VIEWS[activeView].userNight) {
+    if (activeView !== 0 && !VIEWS[activeView].userNight) {
       bgCtx.fillStyle = "rgba(5,12,35,0.26)";
       bgCtx.fillRect(0, 0, W, H);
     }
