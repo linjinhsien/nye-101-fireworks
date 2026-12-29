@@ -1,23 +1,20 @@
-# Claude 跨年作品 — 台北101煙火 Web 專案夾
+# 文件索引
 
-建立：2026-12-29（Asia/Taipei）。用途：給 Claude Code（Bedrock Sonnet 4.6，workshop sandbox）接手開發的單一入口。Bucket 維持私有，勿改公開。
+最後更新：v22（影片頁內播放）。**現況以 `spec/web-app-spec.md` 為準**；其餘計劃文件保留作歷史對照。
 
-## 本夾內容
-- `plan/plan-web-fireworks-v2.md` — 主計劃（Web 單檔 index.html、Canvas 煙火滿天、9 觀賞點、逐時交付、G0–G9 閘門）。**先讀這份。**
-- `plan/plan.md` — v1（影片版，已被 v2 取代，留作對照）
-- `spec/earth-101-fireworks-spec.md` — Earth Studio「101跨年9觀賞點」規格（9 站座標/運鏡；平滑版 render 連結在內，2027-01-06 到期）
-- `calibration/101檢核表.md` — 101 周邊建築絕對位置/高度檢核表（品管憲法）
-- `calibration/pitfalls.md` — 台北101血淚史/踩坑
+## 現況（先讀）
+- [`spec/web-app-spec.md`](spec/web-app-spec.md) — 網頁現況規格：需求、行為、驗收與對應測試
+- [`tasks.md`](tasks.md) — 待辦與完成紀錄（對應 GitHub issues #7–#10 及已完成項目）
+- 專案根目錄 `README.md` — 功能、檔案結構、部署、測試、版本紀錄
 
-## 101 素材（同 bucket 既有位置，未複製大檔，避免重複佔空間）
-- `gs://crested-polygon-496111-v5-private-20261226/2026-12-21/taipei101/` — 101 主素材庫（本地約13.67GB，bucket 約3.14GB 起，續傳狀態以對帳為準）
-- `gs://crested-polygon-496111-v5-private-20261226/2026-12-26/xinyi101-videos-20261226/` — 信義101影片成品（5 支 relay mp4 + storyboard + report.md）
-- `gs://crested-polygon-496111-v5-private-20261226/2026-12-26/xinyi101-inventory-20261226/` — 信義101素材盤點報告
-- `gs://crested-polygon-496111-v5-private-20261226/2026-12-29/claude-nye-plan-20261229/` — 計劃原始上傳位置（本夾 plan/ 為其副本）
+## 歷史／參考（不隨版本更新）
+- [`plan/plan-web-fireworks-v2.md`](plan/plan-web-fireworks-v2.md) — 2026-12-29 起始計劃（單檔 index.html、9 觀賞點、逐時交付）。**實作已偏離**：改為 index.html + style.css + app.js 三檔、8 個夜景視角（非 9 個觀賞點）、部署用 Cloudflare Workers。差異見 spec 末段。
+- [`plan/plan.md`](plan/plan.md) — v1 影片版，已被 v2 取代
+- [`spec/earth-101-fireworks-spec.md`](spec/earth-101-fireworks-spec.md) — Earth Studio「101 跨年 9 觀賞點」影片規格（影片素材用，與網頁的 8 個視角是不同清單）
+- [`calibration/101檢核表.md`](calibration/101檢核表.md)、[`calibration/pitfalls.md`](calibration/pitfalls.md) — 101 周邊位置檢核與影片製作踩坑
 
-## 接手規則（摘要，詳見 plan v2）
-- 作品是 Web 互動頁，不是影片；單檔 index.html、無 build/CDN，部署 GitHub Pages 優先。
-- 煙火要滿天：開場齊射、6 型態、finale 六波；手機降載、FPS 閘門。
-- 101 背景素材唯一替換點 `CONFIG.ASSET_101_URL`；未提供先用程序剪影 fallback 並標「示意視角」。
-- 投稿截止 2026-12-30 20:00（Taipei Claude Meetup Year End Party），17:00 版本凍結。
-- 憑證不寫檔、不進 repo；bucket 私有，素材要上 web 先下載挑選壓縮，不要直接公開 bucket。
+## 素材與規則
+- 素材原存於私有 GCS bucket（原始專案夾說明，已不再逐項維護）：不要把 bucket 改公開；要上網頁的素材先下載、挑選、壓縮成 WebP 放進 `assets/`。
+- 憑證不寫檔、不進 repo。
+- 101 沒入鏡或被遮住的畫面不要假裝是 101（地理誠實）：世貿站 4 號出口視角只做天空遮罩。
+- 投稿截止（2026-12-30 20:00，Taipei Claude Meetup Year End Party）與投稿欄位待辦見 `tasks.md`。
