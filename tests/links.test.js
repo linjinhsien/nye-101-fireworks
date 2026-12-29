@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 test("footer links to both YouTube videos, opening safely in a new tab", () => {
   const m = html.match(/<footer id="video-links"[\s\S]*?<\/footer>/);
   assert.ok(m, "footer#video-links missing");
-  for (const id of ["UX3xr3rY6v4", "wziGuHAZyeQ"]) {
+  for (const id of ["UX3xr3rY6v4", "wziGuHAZyeQ", "BtuUaZfaWv8"]) {
     const a = m[0].match(new RegExp(`<a [^>]*href="https://youtu\\.be/${id}"[^>]*>`));
     assert.ok(a, `link to ${id} missing`);
     assert.match(a[0], /target="_blank"/);
@@ -19,4 +19,5 @@ test("footer links to both YouTube videos, opening safely in a new tab", () => {
 test("each video is linked only once (no duplicate tracking-param copies)", () => {
   assert.equal((html.match(/youtu\.be\/UX3xr3rY6v4/g) || []).length, 1);
   assert.equal((html.match(/youtu\.be\/wziGuHAZyeQ/g) || []).length, 1);
+  assert.equal((html.match(/youtu\.be\/BtuUaZfaWv8/g) || []).length, 1);
 });
