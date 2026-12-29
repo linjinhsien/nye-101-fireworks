@@ -756,10 +756,12 @@ function updateCountdown() {
     return;
   }
 
-  var days = Math.floor(diff / 86400000);
-  var hrs = Math.floor((diff % 86400000) / 3600000);
-  var mins = Math.floor((diff % 3600000) / 60000);
-  var secs = Math.floor((diff % 60000) / 1000);
+  // Both displays use the same whole seconds, rounding up until the target.
+  var remainingSeconds = Math.ceil(diff / 1000);
+  var days = Math.floor(remainingSeconds / 86400);
+  var hrs = Math.floor((remainingSeconds % 86400) / 3600);
+  var mins = Math.floor((remainingSeconds % 3600) / 60);
+  var secs = remainingSeconds % 60;
 
   if (days > 0) {
     timerEl.textContent = days + "\u5929 " + pad(hrs) + ":" + pad(mins) + ":" + pad(secs);
@@ -770,9 +772,8 @@ function updateCountdown() {
   }
 
   // big countdown numbers <=10s
-  if (diff <= 10500 && diff > 0) {
-    var n = Math.ceil(diff / 1000);
-    bigNumEl.textContent = n;
+  if (remainingSeconds <= 10) {
+    bigNumEl.textContent = remainingSeconds;
     bigNumEl.classList.add("show");
   } else {
     bigNumEl.classList.remove("show");
@@ -810,7 +811,7 @@ function startPreview() {
   clearTimeout(previewEndTimer);
   stopFinale();
   previewing = true;
-  TARGET = Date.now() + 10500;
+  TARGET = Date.now() + 10000;
   newYearTriggered = false;
   isNewYear = false;
   happyEl.classList.remove("show");
