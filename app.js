@@ -4,7 +4,7 @@
 
 // ── CONFIG (唯一替換點) ──────────────────────────────
 var CONFIG = {
-  ASSET_101_URL: "./assets/taipei101.webp",
+  ASSET_101_URL: "./assets/taipei101-v7-main.webp",
   ASSET_PANORAMA_URL: "./assets/taipei101.webp",
   ASSET_BREEZE_URL: "./assets/breeze-nanshan-11923.webp",
   ASSET_CATHAY_URL: "./assets/cathay-19f-reference.webp",
@@ -12,7 +12,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v9"
+  BUILD_ID: "20261229-v10"
 };
 
 // ── URL params ───────────────────────────────────────
