@@ -9,7 +9,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v6"
+  BUILD_ID: "20261229-v7"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -399,6 +399,50 @@ function drawBreezePiP(c, cx, cy, pipW) {
   c.restore();
 }
 
+function drawCoverBackdrop(c, img, iw, ih) {
+  var r = Math.max(W / iw, H / ih);
+  var cw = iw * r, ch = ih * r;
+  c.save();
+  if (typeof c.filter === "string") c.filter = "blur(28px) brightness(0.4) saturate(0.7)";
+  c.drawImage(img, (W - cw) / 2, H - ch, cw, ch);
+  c.restore();
+  // navy tint so the backdrop matches the photo's night sky
+  c.fillStyle = typeof c.filter === "string" ? "rgba(5,12,45,0.35)" : "rgba(5,10,35,0.6)";
+  c.fillRect(0, 0, W, H);
+}
+
+var featherCanvas = null;
+function drawFeathered(c, img, dx, dy, dw, dh, sides, top) {
+  var fw = Math.ceil(dw * DPR), fh = Math.ceil(dh * DPR);
+  if (!featherCanvas) featherCanvas = document.createElement("canvas");
+  featherCanvas.width = fw;
+  featherCanvas.height = fh;
+  var f = featherCanvas.getContext("2d");
+  f.drawImage(img, 0, 0, fw, fh);
+  f.globalCompositeOperation = "destination-in";
+  var g;
+  if (sides) {
+    var ex = Math.min(0.12, 60 * DPR / fw);
+    g = f.createLinearGradient(0, 0, fw, 0);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(ex, "rgba(0,0,0,1)");
+    g.addColorStop(1 - ex, "rgba(0,0,0,1)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    f.fillStyle = g;
+    f.fillRect(0, 0, fw, fh);
+  }
+  if (top) {
+    var ey = Math.min(0.15, 80 * DPR / fh);
+    g = f.createLinearGradient(0, 0, 0, fh);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(ey, "rgba(0,0,0,1)");
+    g.addColorStop(1, "rgba(0,0,0,1)");
+    f.fillStyle = g;
+    f.fillRect(0, 0, fw, fh);
+  }
+  c.drawImage(featherCanvas, dx, dy, dw, dh);
+}
+
 function roundRect(c, x, y, w, h, r) {
   c.beginPath();
   c.moveTo(x + r, y);
@@ -442,21 +486,26 @@ function drawBg(t) {
     var dh = ih * ratio;
     var dx = (W - dw) / 2;
     var dy = H - dh;
-    bgCtx.drawImage(img101, dx, dy, dw, dh);
 
-    // Breeze podium overlay at Nanshan Plaza base
-    // Image coords: green tower base ~79%x, podium top ~78%y, bottom ~84%y
-    var podX = dx + dw * 0.70;
-    var podY = dy + dh * 0.78;
-    var podW = dw * 0.16;
-    var podH = dh * 0.065;
-    drawBreezePodium(bgCtx, podX, podY, podW, podH);
+    // Wide screens: fill the empty side bands with a blurred, darkened
+    // cover-fit copy, then feather the sharp image edges into it.
+    if (dw < W - 2 || dh < H - 2) {
+      drawCoverBackdrop(bgCtx, img101, iw, ih);
+      drawFeathered(bgCtx, img101, dx, dy, dw, dh, dw < W - 2, dh < H - 2);
+    } else {
+      bgCtx.drawImage(img101, dx, dy, dw, dh);
+    }
 
-    // PiP inset: Breeze 12F photo, anchored above podium
-    var pipW = Math.max(80, dw * 0.14);
-    var pipCx = podX + podW * 0.5;
-    var pipCy = podY - 4;
-    drawBreezePiP(bgCtx, pipCx, pipCy, pipW);
+    // PiP inset: Breeze 12F daytime photo, bottom-left corner so it
+    // doesn't cover 101 or the neighbouring towers.
+    var pipW = Math.round(Math.min(Math.max(84, W * 0.13), 180));
+    var pipH = pipW * (imgBreezeLoaded ? imgBreeze.naturalHeight / imgBreeze.naturalWidth : 1.33);
+    var margin = Math.max(12, W * 0.02);
+    var labelGap = 22;
+    var pipCx = margin + pipW / 2;
+    var pipBottom = H - margin - labelGap - (W <= 640 ? Math.max(H * 0.08, 52) + 44 : 0);
+    if (pipBottom - pipH < H * 0.3) pipBottom = H * 0.3 + pipH;
+    drawBreezePiP(bgCtx, pipCx, pipBottom, pipW);
 
     if (fallbackLabel) fallbackLabel.style.display = "none";
   } else {
