@@ -8,7 +8,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v4"
+  BUILD_ID: "20261229-v5"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -242,6 +242,97 @@ function drawFallback101(c) {
   c.closePath();
   c.fill();
   c.restore();
+
+  // Nanshan Plaza tower (green, right of 101) + Breeze podium at base
+  var nsX = cx + bw * 4.5;
+  var nsW = bw * 1.4;
+  var nsH = totalH * 0.42;
+  var nsBase = base - fbh;
+  c.save();
+  c.fillStyle = "#1a3328";
+  c.strokeStyle = "#2a5544";
+  c.lineWidth = 1;
+  // tapered top
+  c.beginPath();
+  c.moveTo(nsX - nsW / 2, nsBase);
+  c.lineTo(nsX - nsW * 0.35, nsBase - nsH);
+  c.lineTo(nsX + nsW * 0.35, nsBase - nsH);
+  c.lineTo(nsX + nsW / 2, nsBase);
+  c.closePath();
+  c.fill();
+  c.stroke();
+  // green window bands
+  c.fillStyle = "rgba(100,180,130,0.2)";
+  for (var gi = 0; gi < 8; gi++) {
+    var gy = nsBase - nsH * 0.1 - gi * nsH * 0.1;
+    var gw2 = nsW * (0.48 - gi * 0.012);
+    c.fillRect(nsX - gw2, gy, gw2 * 2, nsH * 0.06);
+  }
+  c.restore();
+  // Breeze podium at base of Nanshan Plaza
+  var bpX = nsX - nsW * 0.7;
+  var bpY = nsBase - totalH * 0.11;
+  var bpW = nsW * 1.4;
+  var bpH = totalH * 0.11;
+  drawBreezePodium(c, bpX, bpY, bpW, bpH);
+}
+
+// ── Draw Breeze Nanshan podium overlay ───────────────
+// Breeze Nanshan is the retail podium (~12F) at the base of the
+// Nanshan Plaza green tower. White horizontal layered facade,
+// warm window lights, rooftop setback.
+function drawBreezePodium(c, bx, by, bw, bh) {
+  // bx,by = top-left of podium; bw,bh = width,height
+  c.save();
+
+  // main body — white/light gray horizontal layers
+  var floors = 6;
+  var floorH = bh / floors;
+  for (var f = 0; f < floors; f++) {
+    var fy = by + f * floorH;
+    // slight inset per floor (setback at top)
+    var inset = f < floors - 2 ? 0 : (f - floors + 3) * bw * 0.04;
+    var fw = bw - inset * 2;
+    var fx = bx + inset;
+
+    // facade panel
+    c.fillStyle = f % 2 === 0 ? "rgba(210,215,225,0.85)" : "rgba(195,200,212,0.80)";
+    c.fillRect(fx, fy, fw, floorH - 1);
+
+    // horizontal band line
+    c.fillStyle = "rgba(240,240,245,0.5)";
+    c.fillRect(fx, fy, fw, 1.5);
+
+    // warm window lights
+    c.fillStyle = "rgba(255,220,150,0.6)";
+    var winCount = Math.max(3, Math.floor(fw / (bw * 0.12)));
+    var winW = fw * 0.06;
+    var winH = floorH * 0.45;
+    var winGap = (fw - winCount * winW) / (winCount + 1);
+    for (var wi = 0; wi < winCount; wi++) {
+      var wx = fx + winGap + wi * (winW + winGap);
+      var wy = fy + floorH * 0.3;
+      c.fillRect(wx, wy, winW, winH);
+    }
+  }
+
+  // rooftop edge line
+  c.fillStyle = "rgba(180,185,195,0.7)";
+  c.fillRect(bx, by, bw, 2);
+
+  // subtle shadow at base
+  c.fillStyle = "rgba(0,0,0,0.2)";
+  c.fillRect(bx, by + bh, bw, 3);
+
+  // "微風南山" label
+  var labelSize = Math.max(8, Math.min(bw * 0.14, 14));
+  c.font = "bold " + labelSize + "px 'Noto Sans TC',sans-serif";
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.fillStyle = "rgba(255,230,180,0.9)";
+  c.fillText("\u5FAE\u98A8\u5357\u5C71", bx + bw * 0.5, by + bh * 0.15);
+
+  c.restore();
 }
 
 // ── Draw background (static layer) ──────────────────
@@ -274,6 +365,15 @@ function drawBg(t) {
     var dx = (W - dw) / 2;
     var dy = H - dh;
     bgCtx.drawImage(img101, dx, dy, dw, dh);
+
+    // Breeze podium overlay at Nanshan Plaza base
+    // Image coords: green tower base ~79%x, podium top ~78%y, bottom ~84%y
+    var podX = dx + dw * 0.70;
+    var podY = dy + dh * 0.78;
+    var podW = dw * 0.16;
+    var podH = dh * 0.065;
+    drawBreezePodium(bgCtx, podX, podY, podW, podH);
+
     if (fallbackLabel) fallbackLabel.style.display = "none";
   } else {
     drawFallback101(bgCtx);
