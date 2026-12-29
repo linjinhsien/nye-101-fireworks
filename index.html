@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="scene"></canvas>
+<canvas id="bg"></canvas>
+<canvas id="fx"></canvas>
 <div id="ui">
   <div id="countdown">
     <div class="label">距離 2027 跨年</div>
@@ -15,8 +16,15 @@
     <div class="sub" id="sub"></div>
   </div>
 </div>
+<div id="big-num"></div>
 <div id="happy"><h1>2027<br>新年快樂！</h1></div>
+<div id="toolbar">
+  <button id="btn-climax">高潮齊射</button>
+  <button id="btn-preview">▶ 預覽倒數</button>
+</div>
 <div id="hint">點擊或觸控畫面施放煙火</div>
+<div id="fallback-label">程式繪製剪影（待替換實景素材）／示意視角</div>
+<div id="debug"></div>
 <script src="app.js"></script>
 </body>
 </html>
