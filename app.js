@@ -11,7 +11,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v14"
+  BUILD_ID: "20261229-v15"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -79,12 +79,12 @@ var assetSettled = false;
 var VIEWS = [
   { id: "main", url: CONFIG.ASSET_101_URL, label: "主畫面", caption: "原主畫面｜v7 直式夜景・煙火模擬" },
   { id: "breeze", url: CONFIG.ASSET_BREEZE_URL, label: "夜景・正面", caption: "夜景正面｜101 居中對稱夜景" },
-  { id: "cathay", url: CONFIG.ASSET_CATHAY_URL, label: "夜景・側面", caption: "夜景側面｜101 與信義區群樓夜景" },
+  { id: "cathay", url: CONFIG.ASSET_CATHAY_URL, label: "夜景・側面", anchorX: 0.51, caption: "夜景側面｜101 與信義區群樓夜景" },
   { id: "wtc", url: CONFIG.ASSET_WTC_URL, label: "夜景・俯瞰", caption: "夜景俯瞰｜101 塔頂鳥瞰夜景" },
-  {"id":"breeze-night","url":"./assets/v12-breeze-night-12413.webp","label":"微風12F夜景","caption":"微風南山12F｜夜景示意・煙火模擬","userNight":true},
-  {"id":"cathay-night","url":"./assets/v12-cathay-night-12410.webp","label":"國泰19F夜景","caption":"國泰置地19F｜夜景・煙火模擬","userNight":true},
+  {"id":"breeze-night","url":"./assets/v12-breeze-night-12413.webp","label":"微風12F夜景","anchorX":0.355,"caption":"微風南山12F｜夜景示意・煙火模擬","userNight":true},
+  {"id":"cathay-night","url":"./assets/v12-cathay-night-12410.webp","label":"國泰19F夜景","anchorX":0.54,"caption":"國泰置地19F｜夜景・煙火模擬","userNight":true},
   {"id":"wtc-exit4","url":"./assets/v12-wtc-exit4-night-12412.webp","label":"世貿4號出口","caption":"世貿站4號出口｜101 隱於霧中・天空煙火示意","userNight":true,"fogged101":true},
-  {"id":"rain-night","url":"./assets/v12-rainy-street-night-12411.webp","label":"雨夜街景","caption":"世貿雨夜街景｜101 雲霧與四季酒店・煙火模擬","userNight":true}
+  {"id":"rain-night","url":"./assets/v12-rainy-street-night-12411.webp","label":"雨夜街景","anchorX":0.19,"caption":"世貿雨夜街景｜101 雲霧與四季酒店・煙火模擬","userNight":true}
 ];
 var activeView = 0;
 var viewRequest = 0;
@@ -363,13 +363,23 @@ function drawFeathered(c, img, dx, dy, dw, dh, sides, top) {
   }
   c.drawImage(featherCanvas, dx, dy, dw, dh);
 }
+// Image placement. The 101 tower (anchorX, as a fraction of image width) is
+// always placed at the horizontal centre of the screen.
+function viewLayout() {
+  var iw = img101.naturalWidth, ih = img101.naturalHeight;
+  var ratio = Math.min(W / iw, H / ih);
+  var dw = iw * ratio, dh = ih * ratio;
+  var ax = VIEWS[activeView].anchorX;
+  var dx = ax === undefined ? (W - dw) / 2 : W / 2 - ax * dw;
+  return { iw: iw, ih: ih, dw: dw, dh: dh, dx: dx, dy: H - dh,
+           gaps: dx > 1 || dx + dw < W - 1 || dh < H - 2 };
+}
 // Conservative sky-only occlusion for Exit 4: the real 101 is fog-obscured.
 // Do not pretend that the Four Seasons tower is 101 or invent a precise launch origin.
 function clipFoggedSky(c) {
   if (!img101Loaded || useFallback || !VIEWS[activeView].fogged101) return;
-  var scale = Math.min(W / img101.naturalWidth, H / img101.naturalHeight);
-  var dw = img101.naturalWidth * scale, dh = img101.naturalHeight * scale;
-  var dx = (W - dw) / 2, dy = H - dh;
+  var L = viewLayout();
+  var dw = L.dw, dh = L.dh, dx = L.dx, dy = L.dy;
   var polygon = [[0,0],[1,0],[1,.53],[.66,.53],[.61,.21],[.59,.17],[.60,.085],[.40,.075],[.39,.16],[.31,.16],[.27,.35],[.23,.53],[0,.53]];
   c.beginPath();
   polygon.forEach(function (p, i) {
@@ -402,19 +412,14 @@ function drawBg(t) {
   }
 
   if (img101Loaded && !useFallback) {
-    var iw = img101.naturalWidth;
-    var ih = img101.naturalHeight;
-    var ratio = Math.min(W / iw, H / ih);
-    var dw = iw * ratio;
-    var dh = ih * ratio;
-    var dx = (W - dw) / 2;
-    var dy = H - dh;
+    var L = viewLayout();
+    var iw = L.iw, ih = L.ih, dw = L.dw, dh = L.dh, dx = L.dx, dy = L.dy;
 
     // Wide screens: fill the empty side bands with a blurred, darkened
     // cover-fit copy, then feather the sharp image edges into it.
-    if (dw < W - 2 || dh < H - 2) {
+    if (L.gaps) {
       drawCoverBackdrop(bgCtx, img101, iw, ih);
-      drawFeathered(bgCtx, img101, dx, dy, dw, dh, dw < W - 2, dh < H - 2);
+      drawFeathered(bgCtx, img101, dx, dy, dw, dh, dx > 1 || dx + dw < W - 1, dh < H - 2);
     } else {
       bgCtx.drawImage(img101, dx, dy, dw, dh);
     }
@@ -718,7 +723,14 @@ var newYearTriggered = false;
 var climaxEnd = 0; // Date.now() based
 function isClimax() { return Date.now() < climaxEnd; }
 
+// No fireworks during the final 10-second countdown; the finale starts at 0.
+function inFinalCountdown() {
+  var d = TARGET - Date.now();
+  return d > 0 && d <= 10000;
+}
+
 function autoLaunch(now) {
+  if (inFinalCountdown()) { autoTimer = now; return; }
   var interval = autoInterval;
   var climax = isClimax();
   if (climax) {
@@ -733,6 +745,7 @@ function autoLaunch(now) {
       var delay = i * (isFinale ? 80 : 200);
       (function (d) {
         setTimeout(function () {
+          if (inFinalCountdown()) return;
           var x = W * 0.1 + Math.random() * W * 0.8;
           launchRocket(x);
         }, d);
@@ -746,7 +759,7 @@ function autoLaunch(now) {
 // ── Opening salvo (0-1s: 3-5 rockets burst) ─────────
 var openingSalvoDone = false;
 function openingSalvo() {
-  if (openingSalvoDone) return;
+  if (openingSalvoDone || inFinalCountdown()) return;
   openingSalvoDone = true;
   var count = 3 + Math.floor(Math.random() * 3);
   for (var i = 0; i < count; i++) {
@@ -945,7 +958,7 @@ var pointerThrottle = isMobile ? 200 : 120;
 
 function handlePointer(ex, ey) {
   var now = Date.now();
-  if (now - lastPointer < pointerThrottle) return;
+  if (inFinalCountdown() || now - lastPointer < pointerThrottle) return;
   lastPointer = now;
   // burst where clicked; clicks on the skyline burst at 60% height
   var ty = Math.max(H * 0.06, Math.min(ey, H * 0.6));
