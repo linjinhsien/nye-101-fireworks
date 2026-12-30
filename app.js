@@ -11,7 +11,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v25"
+  BUILD_ID: "20261230-v26"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -172,7 +172,8 @@ var VIDEOS = [
   { id: "UX3xr3rY6v4", title: "台北101 天空塔 四季酒店夜景" },
   { id: "wziGuHAZyeQ", title: "台北101 環狀飛行 象山到虎山" },
   { id: "BtuUaZfaWv8", title: "虎山看台北101夜景" },
-  { id: "F8d3zBT_fsU", title: "台北101 連續合成 16:9" }
+  { id: "F8d3zBT_fsU", title: "台北101 連續合成 16:9" },
+  { id: "HL8GsZOqEZg", title: "台北101 白模28幀環繞 V8" }
 ];
 var videoModal = document.getElementById("video-modal");
 var videoFrame = document.getElementById("video-frame");

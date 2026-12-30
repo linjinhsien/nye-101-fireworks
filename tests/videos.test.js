@@ -1,5 +1,5 @@
 "use strict";
-// Requirement: the four YouTube videos play inside the page (modal player),
+// Requirement: the five YouTube videos play inside the page (modal player),
 // without leaving the fireworks page.
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -7,7 +7,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { createApp } = require("./harness");
 
-const IDS = ["UX3xr3rY6v4", "wziGuHAZyeQ", "BtuUaZfaWv8", "F8d3zBT_fsU"];
+const IDS = ["UX3xr3rY6v4", "wziGuHAZyeQ", "BtuUaZfaWv8", "F8d3zBT_fsU", "HL8GsZOqEZg"];
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const embed = (id) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
 

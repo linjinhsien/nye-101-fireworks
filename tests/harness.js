@@ -128,7 +128,7 @@ function createApp(opts = {}) {
   elements["btn-preview"].textContent = "▶ 預覽倒數";
   elements.bg = makeCanvas("bg", bgLog, clock);
   elements.fx = makeCanvas("fx", fxLog, clock);
-  const VIDEO_IDS = ["UX3xr3rY6v4", "wziGuHAZyeQ", "BtuUaZfaWv8", "F8d3zBT_fsU"];
+  const VIDEO_IDS = ["UX3xr3rY6v4", "wziGuHAZyeQ", "BtuUaZfaWv8", "F8d3zBT_fsU", "HL8GsZOqEZg"];
   const videoLinks = VIDEO_IDS.map((v) => makeElement("video-" + v, { dataset: { video: v }, click() { const ev = { prevented: false, preventDefault() { ev.prevented = true; } }; this.dispatch("click", ev); return ev; } }));
   const viewButtons = VIEW_IDS.map((v) => makeElement("view-" + v, { dataset: { view: v } }));
   const docListeners = {};

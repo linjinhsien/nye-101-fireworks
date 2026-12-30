@@ -1,4 +1,4 @@
-# 網頁現況規格（v25）
+# 網頁現況規格（v26）
 
 本文件描述**目前網站的行為**與驗收方式。起始計劃是 [plan v2](../plan/plan-web-fireworks-v2.md)，兩者不同時以本文件為準。
 「測試」欄指向 `tests/` 下已自動驗證的項目；標「手動」者沒有自動測試，需在瀏覽器確認。
@@ -46,15 +46,15 @@
 ### R5 影片
 | # | 需求 | 測試 |
 |---|---|---|
-| R5.1 | 底部「相關影片」列有 4 個連結；各保留真實 `https://youtu.be/<id>` href、`target=_blank`、`rel=noopener noreferrer`；窄螢幕可橫向捲動 | links、videos |
+| R5.1 | 底部「相關影片」列有 5 個連結；各保留真實 `https://youtu.be/<id>` href、`target=_blank`、`rel=noopener noreferrer`；窄螢幕可橫向捲動 | links、videos |
 | R5.2 | 點擊連結：不離開頁面，開啟彈窗並以 `https://www.youtube-nocookie.com/embed/<id>?autoplay=1&rel=0&playsinline=1` 播放 | videos |
 | R5.3 | 頁面載入時 **不載入任何 YouTube 資源**（iframe 無 `src`，內嵌網址只在 JS 內組出） | videos |
 | R5.4 | 影片 id 只能來自 `app.js` 的 `VIDEOS` 白名單；DOM 上被竄改的值不會被播放 | videos |
-| R5.5 | 彈窗內可切換 4 支（目前者 `aria-current="true"`）；有「在 YouTube 開啟」備用連結 | videos |
+| R5.5 | 彈窗內可切換 5 支（目前者 `aria-current="true"`）；有「在 YouTube 開啟」備用連結 | videos |
 | R5.6 | 關閉（✕、Esc、點背景）會移除 iframe `src`（停止播放與連線）；點彈窗內部不關閉 | videos |
 | R5.7 | 開啟時焦點移到 ✕，關閉後回到原連結；彈窗開啟期間 1–8 視角快捷鍵停用 | videos |
 | R5.8 | 開啟彈窗不暫停煙火與倒數 | videos |
-| R5.9 | 手機與橫向小螢幕版面（彈窗不超出視窗、分頁 2×2） | 手動（電腦尺寸已截圖檢查） |
+| R5.9 | 手機與橫向小螢幕版面（彈窗不超出視窗、分頁 2 欄） | 手動（電腦尺寸已截圖檢查） |
 
 ### R6 電腦版版面（橫向且寬 ≥900px）
 | # | 需求 | 測試 |
@@ -73,6 +73,7 @@
 | `wziGuHAZyeQ` | 台北101 環狀飛行 象山到虎山 | 環狀飛行 象山到虎山 |
 | `BtuUaZfaWv8` | 虎山看台北101夜景 | 虎山看台北101夜景 |
 | `F8d3zBT_fsU` | 台北101 連續合成 16:9 | 台北101 連續合成 16:9 |
+| `HL8GsZOqEZg` | 台北101 白模28幀環繞 V8 | 台北101 白模28幀環繞 V8 |
 
 新增或更換影片要同步改三處：`index.html` 的連結與分頁、`app.js` 的 `VIDEOS`、`tests/videos.test.js` 與 `tests/harness.js` 的 id 清單。
 
