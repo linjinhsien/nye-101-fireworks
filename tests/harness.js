@@ -61,7 +61,7 @@ function makeContext(name, log, clock) {
   const state = { fillStyle: "#000", globalAlpha: 1, globalCompositeOperation: "source-over", filter: "none" };
   // #fx draws thousands of particles per frame; only count its arcs per timestamp.
   const record = log.arcCounts
-    ? (op) => (op === "arc" ? () => { const m = log.arcCounts; m.set(clock.now, (m.get(clock.now) || 0) + 1); } : () => {})
+    ? (op) => (op === "arc" ? (x, y) => { const m = log.arcCounts; m.set(clock.now, (m.get(clock.now) || 0) + 1); if (x > log.maxArcX) log.maxArcX = x; if (y > log.maxArcY) log.maxArcY = y; } : () => {})
     : (op) => (...args) => { log.push({ ctx: name, op, args, t: clock.now }); };
   const ctx = new Proxy(state, {
     get(target, prop) {
@@ -120,10 +120,11 @@ function createApp(opts = {}) {
   }
 
   // ── DOM ──
-  const fxLog = { arcCounts: new Map() }, bgLog = [];
+  const fxLog = { arcCounts: new Map(), maxArcX: -Infinity, maxArcY: -Infinity }, bgLog = [];
   const elements = {};
-  ["video-modal", "video-frame", "video-close", "video-title", "video-external", "btn-stop", "timer", "sub", "happy", "hint", "big-num", "debug", "fallback-label", "view-status", "view-switcher", "btn-climax", "btn-preview"]
+  ["seg-probe", "video-modal", "video-frame", "video-close", "video-title", "video-external", "btn-stop", "timer", "sub", "happy", "hint", "big-num", "debug", "fallback-label", "view-status", "view-switcher", "btn-climax", "btn-preview"]
     .forEach((id) => { elements[id] = makeElement(id); });
+  elements["seg-probe"].getBoundingClientRect = () => ({ width: opts.segmentWidth || width, height: opts.segmentHeight || 0 });
   elements["btn-preview"].textContent = "▶ 預覽倒數";
   elements.bg = makeCanvas("bg", bgLog, clock);
   elements.fx = makeCanvas("fx", fxLog, clock);
@@ -172,7 +173,7 @@ function createApp(opts = {}) {
     innerWidth: width,
     innerHeight: height,
     devicePixelRatio: 1,
-    matchMedia: () => ({ matches: false }),
+    matchMedia: (q) => ({ matches: /vertical-viewport-segments/.test(String(q)) ? !!opts.segmentHeight : /horizontal-viewport-segments/.test(String(q)) ? !!opts.segmentWidth : false }),
     addEventListener: (type, fn) => { (winListeners[type] = winListeners[type] || []).push(fn); },
   };
   const sandbox = {

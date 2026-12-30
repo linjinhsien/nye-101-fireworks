@@ -18,6 +18,7 @@ Canvas 互動滿天煙火頁面，依 [plan v2](docs/plan/plan-web-fireworks-v2.
 - 「高潮齊射」按鈕（8 秒高密度齊射，可連按延長，不會截斷 finale 高潮段）
 - 「■ 停止煙火」按鈕：立刻清空並擋住所有施放（含跨年 finale），再按一次「▶ 恢復煙火」；倒數與「新年快樂」字樣照常
 - 底部「相關影片」列：四支 YouTube 影片**在本頁彈窗直接播放**（`youtube-nocookie.com` 內嵌；開啟才載入、關閉即卸載；Esc／點背景／✕ 關閉；影片無法內嵌時可從彈窗下方連結到 YouTube）。連結保留真實 `href`，沒有 JS 時仍可在新分頁開啟
+- 響應式：手機、平板、電腦、21:9（含手機橫向）；**雙螢幕手機跨兩屏時**，場景在一屏、控制項與影片在另一屏（Chromium 系瀏覽器）
 - `prefers-reduced-motion` 支援
 - URL 參數：`?debug=1`、`?tier=0..3`、`?t=N`（模擬倒數秒）、`?finale=1`、`?view=main|breeze|cathay|wtc|breeze-night|cathay-night|wtc-exit4|rain-night`
 
@@ -82,6 +83,7 @@ python3 -m http.server 8888
 | v18 | 「停止煙火」按鈕 |
 | v19–v21 | 底部影片連結列（四支，可橫向捲動） |
 | v22 | 四支影片改為頁內彈窗直接播放 |
+| v24 | 21:9 與雙螢幕手機（Surface Duo 類）版面 |
 | v23 | 電腦版倒數移到左上、不蓋塔尖；按鈕沿用頁面字型；彈窗關閉鈕改 × |
 
 ## v14 視角合併

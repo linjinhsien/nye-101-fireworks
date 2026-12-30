@@ -11,7 +11,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261229-v23"
+  BUILD_ID: "20261229-v24"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -52,11 +52,25 @@ function T() { return TIERS[currentTier]; }
 
 // ── Canvas sizing ────────────────────────────────────
 var W, H, DPR;
+// Dual-screen phones (e.g. Surface Duo) spanned across both screens: the scene
+// uses only the left screen; controls and the video player use the right one.
+var segProbe = document.getElementById("seg-probe");
+function segmentSize(vertical) {
+  var q = vertical ? "(vertical-viewport-segments: 2)" : "(horizontal-viewport-segments: 2)";
+  if (window.matchMedia && window.matchMedia(q).matches && segProbe && segProbe.getBoundingClientRect) {
+    var r = segProbe.getBoundingClientRect();
+    var v = vertical ? r.height : r.width;
+    if (v >= 100) return v;
+  }
+  return 0;
+}
+function sceneWidth() { return segmentSize(false) || window.innerWidth; }
+function sceneHeight() { return segmentSize(true) || window.innerHeight; }
 function resize() {
   var maxDpr = isMobile ? 1.5 : 2;
   DPR = Math.min(window.devicePixelRatio || 1, maxDpr);
-  W = window.innerWidth;
-  H = window.innerHeight;
+  W = sceneWidth();
+  H = sceneHeight();
   bgCanvas.width = fxCanvas.width = W * DPR;
   bgCanvas.height = fxCanvas.height = H * DPR;
   bgCanvas.style.width = fxCanvas.style.width = W + "px";
