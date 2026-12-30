@@ -1,4 +1,4 @@
-# 網頁現況規格（v24）
+# 網頁現況規格（v25）
 
 本文件描述**目前網站的行為**與驗收方式。起始計劃是 [plan v2](../plan/plan-web-fireworks-v2.md)，兩者不同時以本文件為準。
 「測試」欄指向 `tests/` 下已自動驗證的項目；標「手動」者沒有自動測試，需在瀏覽器確認。
@@ -59,10 +59,10 @@
 ### R6 電腦版版面（橫向且寬 ≥900px）
 | # | 需求 | 測試 |
 | --- | --- | --- |
-| R6.1 | 倒數靠左上，不壓在 101 塔身或塔尖上；工具列在右上 | 手動（1440×900、1440×600、1920×1080、2560×1080 截圖） |
+| R6.1 | 倒數靠左上，不壓在 101 塔身或塔尖上；工具列在右上（寬 641px 以上一律如此） | layout |
 | R6.2 | 無橫向捲軸 | 手動（同上，量 `scrollWidth`） |
 | R6.4 | 21:9 螢幕（2560×1080、3440×1440）：101 置中、無橫向捲軸、兩側模糊背景補滿 | centering（置中）、手動（截圖） |
-| R6.5 | 21:9 手機橫向（960×411）：視角按鈕縮成單排 8 個、隱藏說明列與倒數標籤，倒數與工具列不重疊 | 手動（截圖） |
+| R6.5 | 21:9 手機橫向（960×411）：視角按鈕縮成單排 8 個、隱藏說明列與倒數標籤，倒數與工具列不重疊 | layout |
 | R6.3 | 視窗高度很矮（如 1440×600）時，底部視角列與連結列會蓋住照片下半部，塔尖與塔身上半仍可見 | 已知限制 |
 
 影片清單（顯示順序）：
@@ -78,6 +78,7 @@
 
 ## 3. 建置、測試、部署
 - 測試：`npm test`（Node 20+、無相依）。黑箱 harness 在 `vm` 裡跑 `app.js`，用假 DOM、手動時鐘、固定亂數種子，不是真瀏覽器。
+- 版面測試：`npm run test:layout`，用真的 headless Chromium 量元素位置。需先 `npm i --no-save playwright && npx playwright install chromium`；機器沒有繁中字型時設 `FONT_DIR` 指到 Noto Sans TC 字型資料夾，否則中文字寬不準。不在部署流程內。
 - 部署：push `main` → GitHub Actions → Cloudflare Workers。複製清單只含 `index.html style.css app.js assets/*.webp`。**目前部署前不會跑測試。**
 - 快取：`index.html` 內 `style.css?v=…`、`app.js?v=…` 與 `app.js` 的 `BUILD_ID` 每個版本一起改。
 
@@ -92,7 +93,30 @@
 | 音效（預設靜音） | 未做 |
 | 倒數最後 60 秒加速發射 | 最後 60→10 秒仍會加速；最後 10 秒靜音 |
 
-## 5. 雙螢幕手機（Surface Duo 類，跨兩個螢幕展開時）
+## 5. 摺疊手機（iPhone Duo、Pixel Fold）
+
+iPhone Duo（Apple 2026 年的書本式摺疊機）與 Pixel 10 Pro Fold 展開後是**一整塊連續螢幕**，不是兩塊分開的螢幕，所以走一般寬度斷點，不走第 6 節的雙螢幕版面。Safari 27.1 的 Viewport Segments 只在開發者旗標後面，一般使用者偵測不到摺疊狀態，因此**只依寬度排版，不偵測機型**。
+
+| 狀態 | Safari／Chrome 視窗（CSS px） | 版面 |
+| --- | --- | --- |
+| iPhone Duo 闔起、直拿 | 382×618 | 手機版；工具列置中、單行 |
+| iPhone Duo 展開、左右分割兩個視窗（每個） | 385×609 | 手機版 |
+| iPhone Duo 闔起、橫拿 | 594×406 | 矮橫向精簡版；倒數靠左上 |
+| iPhone Duo 展開、直拿 | 669×902 | 641px 以上：倒數靠左上，工具列右上 |
+| iPhone Duo 展開、橫拿 | 951×620 | 電腦版 |
+| Pixel 10 Pro Fold 闔起／展開／展開橫拿 | 412×901／755×783／783×755 | 手機版／641px 以上版面 |
+
+iPhone Duo 數字取自 WebKit 為 Safari 27.1 公布、經 [Harvv 整理](https://harvv.com/iphone-duo-viewport-size)的值（2026-12-19）；Pixel 取自 Chrome DevTools 預設與 [breakpane](https://breakpane.com/aparelhos/pixel-10-pro-fold-open)。Apple 未公布邏輯解析度，其他網站有用硬體解析度除以 3 估出 466×678／890×626 的版本，與 WebKit 數字不同，以 WebKit 為準。
+
+| # | 需求 | 測試 |
+| --- | --- | --- |
+| R8.1 | 上表每個尺寸 101 都置中、照片貼齊底部 | centering |
+| R8.2 | 展開／闔起不重新載入：視窗尺寸改變後 101 重新置中 | centering（fold/unfold） |
+| R8.3 | 上表每個尺寸：倒數不壓到工具列、工具列不壓到視角列、工具列文字不換行、沒有東西超出視窗、無橫向捲軸 | layout（`npm run test:layout`，需另裝 Playwright） |
+
+「Pixel Duo」目前只是網路上的概念設計（前面小螢幕＋電子紙），不是 Google 的產品，沒有可用的尺寸可測。
+
+## 6. 雙螢幕手機（Surface Duo 類，兩塊實體螢幕跨屏展開時）
 偵測用 CSS 媒體查詢 `horizontal-viewport-segments: 2`（左右兩屏）或 `vertical-viewport-segments: 2`（上下兩屏）。**只對 Chromium 系瀏覽器（Edge／Chrome）有效**；Safari／Firefox 不支援，會當成一般大螢幕。單一螢幕使用（540×720 或 720×540）不觸發，就是一般手機版面。
 
 | # | 需求 | 測試 |
