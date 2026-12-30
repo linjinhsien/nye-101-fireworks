@@ -1,4 +1,4 @@
-# 網頁現況規格（v26）
+# 網頁現況規格（v27）
 
 本文件描述**目前網站的行為**與驗收方式。起始計劃是 [plan v2](../plan/plan-web-fireworks-v2.md)，兩者不同時以本文件為準。
 「測試」欄指向 `tests/` 下已自動驗證的項目；標「手動」者沒有自動測試，需在瀏覽器確認。
@@ -22,8 +22,8 @@
 | # | 需求 | 測試 |
 |---|---|---|
 | R2.1 | 8 個視角（按鈕或鍵盤 1–8，`?view=` 同步 URL）；舊 `flow1–4`、`panorama` 連結仍可用 | 手動 |
-| R2.2 | 每個看得到 101 的視角，101 塔身水平置中（誤差 ≤2% 視窗寬度），於 390×844、768×1024、1440×900、2560×1080 皆成立 | centering |
-| R2.3 | 照片底邊貼齊視窗底部；比例不合的空隙用模糊暗色背景補，邊緣羽化 | centering（底邊）、手動（外觀） |
+| R2.2 | 每個看得到 101 的視角，101 塔身水平置中（誤差 ≤2% 視窗寬度），於手機、iPad／各式平板、電腦、21:9 皆成立 | centering、rwd-devices |
+| R2.3 | 照片底邊貼齊視窗底部；比例不合的空隙用模糊暗色背景補，邊緣羽化 | centering（底邊）、rwd-devices、手動（外觀） |
 | R2.4 | 圖片載入失敗：保留目前畫面，或顯示標示「程式繪製剪影／示意視角」的置中剪影（不畫南山廣場等其他建築） | centering（剪影置中） |
 | R2.5 | 世貿站 4 號出口：101 被霧遮住，煙火只出現在保守天空遮罩內，不把四季酒店當 101 | 手動 |
 | R2.6 | `VIEWS[].anchorX` = 101 塔身在圖片寬度的比例：breeze-night 0.355、cathay 0.51、cathay-night 0.54、rain-night 0.19，其餘 0.5（預設）。數值是從素材目測，換素材要重新量 | centering（`TOWER_X`，與 `anchorX` 分開維護） |
@@ -31,8 +31,8 @@
 ### R3 煙火與效能
 | # | 需求 | 測試 |
 |---|---|---|
-| R3.1 | 6 種型態、開場齊射、finale 六波、點擊施放（節流桌機 120ms／手機 200ms，爆點高度 0.06–0.80H） | 手動 |
-| R3.2 | 效能分級 T0–T3、FPS 連續 2 秒 <48 自動降一級；粒子與火箭用 TypedArray 池，主迴圈不 `new/push/splice` | 手動 |
+| R3.1 | 6 種型態、開場齊射、finale 六波、點擊施放（節流桌機 120ms／手機與平板 200ms，爆點高度 0.06–0.80H） | 手動 |
+| R3.2 | 效能分級：桌機預設 `T0`、iPad（含 iPadOS 13+ `Macintosh` UA + `maxTouchPoints > 1`）與 Android 平板預設 `T1`、手機預設 `T2`（DPR 上限 1.5）；FPS 連續 2 秒 <48 自動降一級；粒子與火箭用 TypedArray 池，主迴圈不 `new/push/splice` | rwd-devices（分級／DPR）、手動（FPS） |
 | R3.3 | 分頁隱藏時真正暫停 rAF，回來後恢復 | 手動 |
 | R3.4 | `prefers-reduced-motion`：降低發射率、關閉動態效果 | 手動 |
 
@@ -46,7 +46,7 @@
 ### R5 影片
 | # | 需求 | 測試 |
 |---|---|---|
-| R5.1 | 底部「相關影片」列有 5 個連結；各保留真實 `https://youtu.be/<id>` href、`target=_blank`、`rel=noopener noreferrer`；窄螢幕可橫向捲動 | links、videos |
+| R5.1 | 底部「相關影片」列有 5 個連結；各保留真實 `https://youtu.be/<id>` href、`target=_blank`、`rel=noopener noreferrer`；窄螢幕可橫向捲動；高度計入 `env(safe-area-inset-bottom)` 不被 Home Bar 壓扁 | links、videos、layout |
 | R5.2 | 點擊連結：不離開頁面，開啟彈窗並以 `https://www.youtube-nocookie.com/embed/<id>?autoplay=1&rel=0&playsinline=1` 播放 | videos |
 | R5.3 | 頁面載入時 **不載入任何 YouTube 資源**（iframe 無 `src`，內嵌網址只在 JS 內組出） | videos |
 | R5.4 | 影片 id 只能來自 `app.js` 的 `VIDEOS` 白名單；DOM 上被竄改的值不會被播放 | videos |
@@ -54,15 +54,16 @@
 | R5.6 | 關閉（✕、Esc、點背景）會移除 iframe `src`（停止播放與連線）；點彈窗內部不關閉 | videos |
 | R5.7 | 開啟時焦點移到 ✕，關閉後回到原連結；彈窗開啟期間 1–8 視角快捷鍵停用 | videos |
 | R5.8 | 開啟彈窗不暫停煙火與倒數 | videos |
-| R5.9 | 手機與橫向小螢幕版面（彈窗不超出視窗、分頁 2 欄） | 手動（電腦尺寸已截圖檢查） |
+| R5.9 | 響應式彈窗：直向手機分頁 2 欄；橫向矮螢幕（高 ≤500px）改為左右雙欄 Grid（左 16:9 影片、右標題＋關閉鈕＋2 欄分頁＋外部連結），不超出視窗、無內部捲軸 | layout（70 視窗） |
 
-### R6 電腦版版面（橫向且寬 ≥900px）
+### R6 平板、手機與電腦版版面（RWD）
 | # | 需求 | 測試 |
 | --- | --- | --- |
-| R6.1 | 倒數靠左上，不壓在 101 塔身或塔尖上；工具列在右上（寬 641px 以上一律如此） | layout |
-| R6.2 | 無橫向捲軸 | 手動（同上，量 `scrollWidth`） |
-| R6.4 | 21:9 螢幕（2560×1080、3440×1440）：101 置中、無橫向捲軸、兩側模糊背景補滿 | centering（置中）、手動（截圖） |
-| R6.5 | 21:9 手機橫向（960×411）：視角按鈕縮成單排 8 個、隱藏說明列與倒數標籤，倒數與工具列不重疊 | layout |
+| R6.1 | 寬 ≥600px（8" 平板、iPad mini／Air／Pro 11"–13" 直橫向、Galaxy Tab S9–S10 Ultra、Surface Pro、摺疊機展開、電腦）：倒數靠左上且字級自適應，**不跨越畫面中線壓到 101 塔尖**；工具列在右上 | layout |
+| R6.2 | 無橫向捲軸；`<meta name="viewport" content="..., viewport-fit=cover">` 搭配四邊 `env(safe-area-inset-*)` 避開動態島、瀏海、圓角與 Home Bar | rwd-devices、layout |
+| R6.4 | 21:9 螢幕（2560×1080、3440×1440）：101 置中、無橫向捲軸、兩側模糊背景補滿 | centering（置中）、layout |
+| R6.5 | 手機橫向（高 ≤500px，含 iPhone SE／15–17／Pro Max、Galaxy／Pixel／Xiaomi Ultra、21:9 手機 960×411）：視角按鈕縮成單排 8 個、隱藏說明列與倒數副標，倒數與工具列不重疊 | layout |
+| R6.6 | 直向大手機（寬 412–599px，如 iPhone Plus／Pro Max 428–440px、各品牌 Ultra 412–480px）放大按鈕與字級；超窄視窗（≤359px，如 iPad Slide Over 320×1080）工具列緊湊單行不換行 | layout |
 | R6.3 | 視窗高度很矮（如 1440×600）時，底部視角列與連結列會蓋住照片下半部，塔尖與塔身上半仍可見 | 已知限制 |
 
 影片清單（顯示順序）：

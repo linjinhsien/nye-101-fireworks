@@ -172,13 +172,16 @@ function createApp(opts = {}) {
   const window = {
     innerWidth: width,
     innerHeight: height,
-    devicePixelRatio: 1,
+    devicePixelRatio: opts.dpr || 1,
     matchMedia: (q) => ({ matches: /vertical-viewport-segments/.test(String(q)) ? !!opts.segmentHeight : /horizontal-viewport-segments/.test(String(q)) ? !!opts.segmentWidth : false }),
     addEventListener: (type, fn) => { (winListeners[type] = winListeners[type] || []).push(fn); },
   };
   const sandbox = {
     window, document,
-    navigator: { userAgent: "Mozilla/5.0 (X11; Linux x86_64) Chrome/130" },
+    navigator: {
+      userAgent: opts.userAgent || "Mozilla/5.0 (X11; Linux x86_64) Chrome/130",
+      maxTouchPoints: opts.maxTouchPoints || 0,
+    },
     location: { search, href },
     history: { replaceState() {} },
     URL, URLSearchParams,

@@ -18,7 +18,7 @@ Canvas 互動滿天煙火頁面，依 [plan v2](docs/plan/plan-web-fireworks-v2.
 - 「高潮齊射」按鈕（8 秒高密度齊射，可連按延長，不會截斷 finale 高潮段）
 - 「■ 停止煙火」按鈕：立刻清空並擋住所有施放（含跨年 finale），再按一次「▶ 恢復煙火」；倒數與「新年快樂」字樣照常
 - 底部「相關影片」列：五支 YouTube 影片**在本頁彈窗直接播放**（`youtube-nocookie.com` 內嵌；開啟才載入、關閉即卸載；Esc／點背景／✕ 關閉；影片無法內嵌時可從彈窗下方連結到 YouTube）。連結保留真實 `href`，沒有 JS 時仍可在新分頁開啟
-- 響應式：手機、平板、電腦、21:9（含手機橫向）、摺疊手機（iPhone Duo 闔起 382／展開 669／橫拿 951，Pixel 10 Pro Fold）；**雙螢幕手機跨兩屏時**，場景在一屏、控制項與影片在另一屏（Chromium 系瀏覽器）
+- 響應式：主流 iPhone（SE／mini／14–17／Pro）、各品牌 Pro Max 與 Ultra（iPhone Plus／Pro Max、Galaxy S24/S25 Ultra、Pixel 9/10 Pro XL、Xiaomi/vivo/OPPO Ultra）、iPad 全系列（mini／10.2"／Air 11"–13"／Pro 11"–13" M2–M4、Split View 與 Slide Over 320px，並偵測 iPadOS 桌面 UA 預設套用平板 T1 煙火密度）、各式 Android／Windows 平板（8"、Galaxy Tab S9/S10/Ultra、Pixel Tablet、Surface Pro）、電腦、21:9、摺疊機（iPhone Duo、Pixel 10 Pro Fold）；支援 `viewport-fit=cover` 與四邊動態島／Home Bar 安全區（`env(safe-area-inset-*)`）；**雙螢幕手機跨兩屏時**，場景在一屏、控制項與影片在另一屏（Chromium 系瀏覽器）
 - `prefers-reduced-motion` 支援
 - URL 參數：`?debug=1`、`?tier=0..3`、`?t=N`（模擬倒數秒）、`?finale=1`、`?view=main|breeze|cathay|wtc|breeze-night|cathay-night|wtc-exit4|rain-night`
 
@@ -29,7 +29,7 @@ index.html          主頁面（無 inline script/style）；含影片彈窗與�
 style.css           樣式
 app.js              所有邏輯（含視角、煙火、倒數、影片彈窗）
 package.json        只有 `npm test`，無外部相依
-tests/              node:test 黑箱測試（harness + 5 組測試）
+tests/              node:test 黑箱測試（harness + 6 組測試 + 真瀏覽器版面檢查）
 wrangler.jsonc      Cloudflare Workers 靜態資產設定
 .github/workflows/deploy.yml  push 到 main 自動部署
 assets/
@@ -83,10 +83,11 @@ python3 -m http.server 8888
 | v18 | 「停止煙火」按鈕 |
 | v19–v21 | 底部影片連結列（四支，可橫向捲動） |
 | v22 | 四支影片改為頁內彈窗直接播放 |
+| v23 | 電腦版倒數移到左上、不蓋塔尖；按鈕沿用頁面字型；彈窗關閉鈕改 × |
+| v24 | 21:9 與雙螢幕手機（Surface Duo 類）版面 |
 | v25 | 摺疊手機（iPhone Duo、Pixel Fold）版面；手機工具列不再換行；真瀏覽器版面測試 |
 | v26 | 新增第 5 支內嵌 YouTube 影片（台北101 白模28幀環繞 V8） |
-| v24 | 21:9 與雙螢幕手機（Surface Duo 類）版面 |
-| v23 | 電腦版倒數移到左上、不蓋塔尖；按鈕沿用頁面字型；彈窗關閉鈕改 × |
+| v27 | iPad 全系列（含 Split View／Slide Over 與桌面 UA T1 偵測）、各式平板、主流 iPhone、各品牌 Pro Max／Ultra RWD 與四邊安全區／橫向雙欄影片彈窗 |
 
 ## v14 視角合併
 
@@ -103,17 +104,18 @@ npm test   # Node 20+，無外部相依
 - `tests/countdown.test.js`：最後 10 秒倒數不施放任何煙火（自動、點擊、高潮按鈕、開場齊射都算），殘留火花 1.5 秒內消失，0 秒後 1 秒內開始 finale；預覽倒數同樣規則。
 - `tests/stop-button.test.js`：「停止煙火」按鈕清空畫面並擋住所有施放路徑（自動、點擊、高潮、預覽、跨年 finale），再按一次恢復。
 - `tests/videos.test.js`：五支影片在頁內彈窗播放：每支都能開、切換分頁、Esc／✕／點背景關閉並卸載 iframe、焦點移入與返回、彈窗開啟時 1–8 視角快捷鍵停用、只允許白名單影片 id、開啟播放器不影響煙火與倒數。
-- `tests/links.test.js`：底部連結列五支影片都在，且各只出現一次、`target=_blank` + `rel=noopener noreferrer`。
+- `tests/links.test.js`：底部連結列五支影片都在，且各只出現一次、`target=_blank` + `rel=noopener noreferrer`、無 `?si=` 追蹤參數。
 - `tests/centering.test.js`：手機、平板、桌機、超寬螢幕下，每個看得到 101 的視角都把 101 放在畫面水平中央（誤差 ≤ 2% 寬度），以及圖片失敗時的備用剪影置中。塔位以 `TOWER_X` 表記錄（從素材目測），與 `app.js` 的 `anchorX` 分開維護。
+- `tests/rwd-devices.test.js`：檢查 `viewport-fit=cover`、52 組 iPad／平板／主流 iPhone／各品牌 Pro Max 與 Ultra 視窗的 101 置中與接地、旋轉與 Split View 動態縮放，以及 iPadOS 桌面 UA／Android 平板（`T1`）、手機（`T2`）、桌機（`T0`）預設分級。
 
 用 `APP_JS=路徑 npm test` 可以對別的版本的 `app.js` 跑同一組測試。
 
 ### 版面測試（真瀏覽器，選用）
 
 ```bash
-npm i --no-save playwright && npx playwright install chromium   # 第一次
-npm run test:layout                                             # 17 種尺寸
+npm i --no-save playwright && npx playwright install chromium   # 第一次（或指定 CHROME_PATH=/usr/bin/google-chrome）
+npm run test:layout                                             # 70 種尺寸（含影片彈窗與塔尖遮擋檢查）
 FONT_DIR=/path/to/noto-tc npm run test:layout                   # 機器沒有繁中字型時
 ```
 
-`tests/layout/layout-check.js` 在 headless Chromium 開頁面，逐一尺寸檢查倒數與工具列是否重疊、工具列與視角列是否重疊、工具列文字是否換行、元素是否超出視窗、是否有橫向捲軸。尺寸包含 iPhone Duo（WebKit 公布的 Safari 視窗）、Pixel 10 Pro Fold、21:9 與一般手機、平板、電腦。
+`tests/layout/layout-check.js` 在 headless Chromium 開頁面，逐一檢查 70 種尺寸下倒數與工具列是否重疊、600px 以上倒數是否避開 101 塔尖、工具列與視角列／連結列是否重疊、工具列文字是否換行、元素與影片彈窗是否超出視窗或產生內部捲軸、是否有橫向捲軸。尺寸涵蓋主流 iPhone、各品牌 Pro Max／Ultra、iPad 全系列（含 Split View／Slide Over）、Android／Surface 平板、iPhone Duo、Pixel 10 Pro Fold、21:9 與桌機。

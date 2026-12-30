@@ -3,7 +3,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a1a;font-family:
 #bg,#fx{position:fixed;inset:0}
 #bg{z-index:0}
 #fx{z-index:1}
-#ui{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;pointer-events:none;padding-top:4vh}
+#ui{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;pointer-events:none;padding:max(4vh,calc(env(safe-area-inset-top) + 8px)) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 #countdown{text-align:center;pointer-events:auto}
 #countdown .label{font-size:clamp(.9rem,2.2vw,1.4rem);letter-spacing:.12em;opacity:.8;margin-bottom:.2em}
 #countdown .time{font-size:clamp(2rem,7vw,5rem);font-weight:800;letter-spacing:.06em;text-shadow:0 0 30px rgba(255,200,50,.6),0 0 60px rgba(255,100,50,.3)}
@@ -14,54 +14,41 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a1a;font-family:
 #happy.show{opacity:1}
 #happy h1{font-size:clamp(2rem,8vw,5rem);font-weight:900;text-align:center;background:linear-gradient(135deg,#ffd700,#ff6b6b,#ff69b4,#ffd700);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s ease infinite;text-shadow:none;filter:drop-shadow(0 0 20px rgba(255,200,50,.4))}
 @keyframes shimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-#toolbar{position:fixed;top:4vh;right:3vw;z-index:5;display:flex;gap:8px;pointer-events:auto}
-#toolbar button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:6px 14px;font-size:clamp(.7rem,1.3vw,.9rem);cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);min-height:44px;min-width:44px;transition:background .2s}
+button{font-family:inherit}
+#toolbar{position:fixed;top:max(4vh,calc(env(safe-area-inset-top) + 8px));right:max(3vw,calc(env(safe-area-inset-right) + 12px));z-index:5;display:flex;gap:8px;pointer-events:auto}
+#toolbar button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:6px 14px;font-size:clamp(.7rem,1.3vw,.9rem);cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);min-height:44px;min-width:44px;white-space:nowrap;transition:background .2s}
 #toolbar button:hover,#toolbar button:active{background:rgba(255,255,255,.25)}
 #toolbar button.active{background:rgba(255,200,50,.3);border-color:rgba(255,200,50,.6)}
 #toolbar button:focus-visible{outline:2px solid #ffd700;outline-offset:2px}
-@media(max-width:640px){
-  #toolbar{top:auto;bottom:max(8vh,52px);right:50%;transform:translateX(50%)}
-}
-#hint{position:fixed;bottom:max(3vh,16px);left:50%;transform:translateX(-50%);z-index:5;font-size:clamp(.75rem,1.4vw,.95rem);opacity:.5;pointer-events:none;transition:opacity .8s;white-space:nowrap}
+#hint{position:fixed;bottom:126px;left:50%;transform:translateX(-50%);z-index:5;font-size:clamp(.75rem,1.4vw,.95rem);opacity:.5;pointer-events:none;transition:opacity .8s;white-space:nowrap}
 #fallback-label{position:fixed;top:auto;bottom:max(28vh,180px);left:50%;transform:translateX(-50%);z-index:2;font-size:clamp(.6rem,1.1vw,.8rem);opacity:.45;pointer-events:none;white-space:nowrap;letter-spacing:.05em}
-#debug{position:fixed;top:4vh;left:3vw;z-index:10;font-size:12px;font-family:monospace;color:#0f0;pointer-events:none;display:none;line-height:1.5}
+#debug{position:fixed;top:max(4vh,calc(env(safe-area-inset-top) + 8px));left:max(3vw,calc(env(safe-area-inset-left) + 12px));z-index:10;font-size:12px;font-family:monospace;color:#0f0;pointer-events:none;display:none;line-height:1.5}
+#seg-probe{position:fixed;left:0;top:0;width:100vw;height:100vh;visibility:hidden;pointer-events:none}
 @media(prefers-reduced-motion:reduce){
   #happy h1{animation:none}
   #countdown .time{text-shadow:none}
 }
 
-/* View selector is independent from the fireworks canvas and countdown. */
-#view-switcher{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:calc(100% - 20px);pointer-events:auto;text-align:center}
+/* ── View selector (8 distinct night views) ── */
+#view-switcher{position:fixed;bottom:calc(26px + max(12px,env(safe-area-inset-bottom) + 10px));left:50%;transform:translateX(-50%);z-index:6;width:min(1080px,calc(100% - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)));pointer-events:auto;text-align:center}
 #view-status{min-height:20px;margin-bottom:5px;color:#fff;font-size:clamp(.7rem,1.2vw,.85rem);text-shadow:0 1px 6px #000;background:rgba(5,10,25,.64);border-radius:8px;padding:3px 8px}
-#view-options{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-#view-options::-webkit-scrollbar{display:none}
-#view-options button{flex:0 0 auto;min-width:52px;min-height:44px;padding:5px 8px;white-space:nowrap;font-size:clamp(.66rem,1.2vw,.82rem);line-height:1.2;font-weight:600;color:#fff;background:rgba(7,17,40,.8);border:1px solid rgba(255,255,255,.34);border-radius:8px;cursor:pointer;touch-action:manipulation}
+#view-options{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+#view-options button{min-width:0;min-height:44px;padding:4px 3px;white-space:normal;overflow-wrap:break-word;font-size:clamp(.66rem,1.2vw,.82rem);line-height:1.2;font-weight:600;color:#fff;background:rgba(7,17,40,.8);border:1px solid rgba(255,255,255,.34);border-radius:8px;cursor:pointer;touch-action:manipulation}
 #view-options button[aria-pressed="true"]{border-color:#ffd766;background:rgba(132,94,28,.87);box-shadow:0 0 0 1px #ffd766}
 #view-options button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#hint{bottom:100px}
-/* Eight distinct night views; two compact rows on phones. */
-#view-switcher{width:min(1080px,calc(100% - 20px))}
-#view-options{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:visible}
-#view-options button{min-width:0;padding:4px 3px;white-space:normal;overflow-wrap:break-word}
-@media(max-width:980px){#view-options{grid-template-columns:repeat(4,minmax(0,1fr))}#hint{bottom:148px}}
-@media(max-width:640px){#view-switcher{width:calc(100% - 12px)}#view-options{grid-template-columns:repeat(4,minmax(0,1fr))}#view-options button{min-width:0;padding:4px 2px;font-size:.68rem}#toolbar{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 128px)}#hint{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 181px)}}
-@media(max-height:480px) and (max-width:980px){#toolbar{top:4px;bottom:auto;right:4px;transform:none}#hint{display:none}}
+@media(max-width:980px){#view-options{grid-template-columns:repeat(4,minmax(0,1fr))}#hint{bottom:174px}}
 
-/* Footer strip with related video links; everything bottom-anchored moves up by its height. */
-#video-links{position:fixed;left:0;right:0;bottom:0;z-index:7;height:26px;display:flex;gap:14px;justify-content:safe center;align-items:center;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;white-space:nowrap;padding:0 8px;padding-bottom:env(safe-area-inset-bottom);font-size:.72rem;background:rgba(5,10,25,.72);color:#fff;pointer-events:auto;touch-action:manipulation}
+/* ── Footer strip with related video links (border-box safe-area height) ── */
+#video-links{position:fixed;left:0;right:0;bottom:0;z-index:7;height:calc(26px + env(safe-area-inset-bottom));display:flex;gap:14px;justify-content:safe center;align-items:center;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;white-space:nowrap;padding:0 max(10px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(10px,env(safe-area-inset-left));font-size:.72rem;background:rgba(5,10,25,.72);color:#fff;pointer-events:auto;touch-action:manipulation}
+#video-links::-webkit-scrollbar{display:none}
+#video-links a,#video-links span{flex:0 0 auto}
 #video-links span{opacity:.7}
 #video-links a{color:#ffd766;text-decoration:underline;text-underline-offset:2px}
 #video-links a:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#view-switcher{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 26px)}
-#hint{bottom:126px}
-@media(max-width:980px){#hint{bottom:174px}}
-@media(max-width:640px){#toolbar{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 154px)}#hint{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 207px)}#video-links{gap:8px;font-size:.62rem}}
-@media(max-height:480px) and (max-width:980px){#toolbar{bottom:auto}}
-#video-links::-webkit-scrollbar{display:none}
-#video-links a,#video-links span{flex:0 0 auto}
+#video-links a[aria-current="true"]{font-weight:700;color:#fff}
 
-/* In-page YouTube player (modal). Nothing is loaded until a video is chosen. */
-#video-modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(0,0,10,.82);padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));touch-action:manipulation}
+/* ── In-page YouTube player (modal) ── */
+#video-modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(0,0,10,.82);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));touch-action:manipulation}
 #video-modal.show{display:flex}
 #video-dialog{width:min(960px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;background:rgba(8,14,34,.96);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px;overflow:auto}
 #video-head{display:flex;align-items:center;gap:8px}
@@ -74,48 +61,80 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a1a;font-family:
 #video-tabs button[aria-current="true"]{border-color:#ffd766;background:rgba(132,94,28,.87);box-shadow:0 0 0 1px #ffd766}
 #video-external{align-self:center;color:#ffd766;font-size:.8rem;text-decoration:underline;text-underline-offset:2px;padding:6px}
 #video-close:focus-visible,#video-tabs button:focus-visible,#video-external:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#video-links a[aria-current="true"]{font-weight:700;color:#fff}
-@media(max-width:640px){#video-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-height:480px){#video-dialog{flex-direction:row;flex-wrap:wrap}#video-stage{width:min(60%,calc((100vh - 40px) * 16 / 9))}}
 
-/* Desktop / landscape: keep the countdown clear of the tower spire (screenshots at 1440x900 showed digits crossing it). */
-button{font-family:inherit}
-@media(min-aspect-ratio:5/4) and (min-width:900px){
-  #ui{align-items:flex-start;padding-left:max(3vw,24px)}
+/* ── Tablets (iPad mini/Air/Pro 11"–13", Galaxy Tab S/Ultra, 8" tablets, open foldables) & Desktops (≥600px) ──
+   Countdown anchors top-left and scales cleanly so it never crosses 101's central spire (including 1024×1366 / 1032×1376 / 1184×1892 portrait tablets). */
+@media(min-width:600px){
+  #ui{align-items:flex-start;padding-left:max(3vw,20px,calc(env(safe-area-inset-left) + 12px))}
   #countdown{text-align:left}
-  #countdown .time{font-size:clamp(2rem,4.2vw,4.2rem)}
+  #countdown .time{font-size:clamp(1.8rem,3.8vw,3.1rem)}
+}
+@media(min-aspect-ratio:5/4) and (min-width:1100px){
+  #countdown .time{font-size:clamp(2rem,3.8vw,4rem)}
+}
+@media(min-width:600px) and (min-height:501px){
+  #video-stage{width:min(100%,calc((100vh - 186px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9));width:min(100%,calc((100dvh - 186px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9));margin:0 auto}
+}
+@media(min-width:744px) and (max-width:1380px) and (min-height:600px){
+  #toolbar button{min-height:46px;padding:8px 16px;font-size:clamp(.78rem,1.25vw,.92rem)}
+  #view-options{gap:6px}
+  #view-options button{min-height:48px;padding:6px;font-size:clamp(.74rem,1.2vw,.86rem)}
+  #video-links{height:calc(28px + env(safe-area-inset-bottom));font-size:.76rem}
+  #view-switcher{bottom:calc(28px + max(12px,env(safe-area-inset-bottom) + 10px))}
 }
 
-/* ── Short landscape screens (e.g. 21:9 phones at 960x411): one compact row of view buttons, no caption ── */
-#seg-probe{position:fixed;left:0;top:0;width:100vw;height:100vh;visibility:hidden;pointer-events:none}
-@media(max-height:480px) and (orientation:landscape){
-  #view-status{display:none}
-  #view-options{grid-template-columns:repeat(8,minmax(0,1fr))}
-  #view-options button{min-height:36px;font-size:.62rem;padding:2px}
-  #video-links{height:22px;font-size:.62rem}
-  #view-switcher{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 22px);width:calc(100% - 12px)}
-  #countdown .label,#countdown .sub{display:none}
-  #countdown .time{font-size:clamp(1.4rem,5vw,2.4rem)}
+/* ── Portrait phones: Mainstream iPhone (375–402px), Pro Max & Android Ultra (412–599px), and iPad Slide Over (320px) ── */
+@media(max-width:599px){
+  #view-switcher{width:calc(100% - 12px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+  #view-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #view-options button{min-width:0;padding:4px 3px;font-size:clamp(.68rem,2.5vw,.78rem)}
+  #toolbar{top:auto;left:50%;right:auto;transform:translateX(-50%);bottom:calc(26px + max(12px,env(safe-area-inset-bottom) + 10px) + 132px)}
+  #hint{bottom:calc(26px + max(12px,env(safe-area-inset-bottom) + 10px) + 184px)}
+  #video-links{gap:8px;font-size:.64rem}
+  #video-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:412px) and (max-width:599px) and (min-height:700px){
+  #toolbar{gap:10px;bottom:calc(28px + max(12px,env(safe-area-inset-bottom) + 10px) + 138px)}
+  #toolbar button{min-height:46px;padding:7px 14px;font-size:clamp(.76rem,2.9vw,.86rem)}
+  #view-options{gap:6px}
+  #view-options button{min-height:46px;padding:5px 4px;font-size:clamp(.72rem,2.5vw,.8rem)}
+  #video-links{height:calc(28px + env(safe-area-inset-bottom));gap:10px;font-size:.7rem}
+  #view-switcher{bottom:calc(28px + max(12px,env(safe-area-inset-bottom) + 10px))}
+  #hint{bottom:calc(28px + max(12px,env(safe-area-inset-bottom) + 10px) + 194px)}
+}
+@media(max-width:599px) and (max-height:700px) and (orientation:portrait){
+  #ui{padding-top:max(1.5vh,calc(env(safe-area-inset-top) + 6px))}
+  #countdown .label{font-size:.8rem;margin-bottom:.1em}
+  #countdown .time{font-size:clamp(1.65rem,6vw,2.15rem)}
+  #countdown .sub{font-size:.74rem;margin-top:.08em}
+}
+@media(max-width:359px){
+  #toolbar{gap:4px}
+  #toolbar button{padding:6px 7px;font-size:.66rem}
+  #view-options button{font-size:.64rem;padding:4px 1px}
+  #video-tabs button{font-size:.68rem;padding:4px}
+}
+
+/* ── Short landscape phones (iPhone SE/mini/15/16/17, Pro Max, Galaxy/Xiaomi/Pixel Ultra, 21:9) ── */
+@media(max-height:500px) and (orientation:landscape){
+  #ui{align-items:flex-start;padding-top:max(8px,env(safe-area-inset-top));padding-left:max(3vw,16px,calc(env(safe-area-inset-left) + 10px))}
+  #countdown{text-align:left}
+  #countdown .label,#countdown .sub,#view-status,#hint{display:none}
+  #countdown .time{font-size:clamp(1.35rem,4.5vw,2.2rem)}
+  #toolbar{left:auto;right:max(6px,calc(env(safe-area-inset-right) + 6px));top:max(6px,env(safe-area-inset-top));bottom:auto;transform:none}
   #toolbar button{min-height:36px;padding:2px 10px}
-}
-
-/* ── Foldables (iPhone Duo, Pixel Fold) and tablets ──
-   Phones: centre the toolbar with left:50% (right:50% limited it to half the width, so labels wrapped to 3 lines).
-   641px and wider (open foldables 669-951, tablets): countdown on the left so it never runs under the top-right toolbar. */
-#toolbar button{white-space:nowrap}
-@media(max-width:640px){#toolbar{left:50%;right:auto;transform:translateX(-50%)}}
-@media(max-width:360px){#toolbar{gap:5px}#toolbar button{padding:6px 9px}}
-@media(min-width:641px){
-  #ui{align-items:flex-start;padding-left:max(3vw,24px)}
-  #countdown{text-align:left}
-}
-@media(min-width:641px) and (max-width:980px) and (min-height:481px){
-  #countdown .time{font-size:clamp(2rem,6vw,3.4rem)}
-}
-@media(max-height:480px) and (orientation:landscape){
-  #ui{align-items:flex-start;padding-left:max(3vw,16px);padding-top:10px}
-  #countdown{text-align:left}
-  #toolbar{left:auto;right:4px;top:4px;bottom:auto;transform:none}
+  #view-options{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+  #view-options button{min-height:36px;font-size:.62rem;padding:2px}
+  #video-links{height:calc(22px + env(safe-area-inset-bottom));font-size:.62rem}
+  #view-switcher{bottom:calc(22px + max(6px,env(safe-area-inset-bottom) + 4px));width:calc(100% - 12px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+  #video-modal{padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  #video-dialog{display:grid;grid-template-columns:minmax(0,calc((100vh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9)) minmax(195px,1fr);grid-template-columns:minmax(0,calc((100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9)) minmax(195px,1fr);grid-template-rows:auto 1fr auto;align-items:start;gap:6px 10px;padding:8px}
+  #video-stage{grid-column:1;grid-row:1/4;width:100%;margin:0;align-self:center}
+  #video-head{grid-column:2;grid-row:1}
+  #video-close{min-width:36px;min-height:36px;font-size:1.35rem}
+  #video-tabs{grid-column:2;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-content:start}
+  #video-tabs button{min-height:32px;padding:3px 5px;font-size:.7rem}
+  #video-external{grid-column:2;grid-row:3;justify-self:center;padding:2px 4px;font-size:.72rem}
 }
 
 /* ── Dual-screen phones spanned across both screens (Surface Duo etc.) ──
@@ -128,15 +147,11 @@ button{font-family:inherit}
   #big-num{left:calc(env(viewport-segment-width 0 0) / 2)}
   #hint,#fallback-label{left:calc(env(viewport-segment-width 0 0) / 2)}
   #toolbar{left:env(viewport-segment-left 1 0);right:auto;width:env(viewport-segment-width 1 0);transform:none;top:max(12px,env(safe-area-inset-top));bottom:auto;justify-content:center;padding:0 10px}
-  #view-switcher{left:calc(env(viewport-segment-left 1 0) + 10px);transform:none;width:calc(env(viewport-segment-width 1 0) - 20px);max-width:none;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 26px)}
+  #view-switcher{left:calc(env(viewport-segment-left 1 0) + 10px);transform:none;width:calc(env(viewport-segment-width 1 0) - 20px);max-width:none;bottom:calc(26px + max(12px,env(safe-area-inset-bottom) + 10px))}
   #view-options{grid-template-columns:repeat(2,minmax(0,1fr))}
   #video-links{left:env(viewport-segment-left 1 0);right:auto;width:env(viewport-segment-width 1 0)}
   #video-modal{left:env(viewport-segment-left 1 0);right:auto;width:env(viewport-segment-width 1 0)}
   #video-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-
-/* Spanned left screen is narrow and portrait: keep the countdown compact and centred above the tower. */
-@media(horizontal-viewport-segments:2){
   #ui{align-items:center;padding-left:0}
   #countdown{text-align:center}
   #countdown .time{font-size:clamp(1.6rem,6vw,2.2rem)}
@@ -152,8 +167,6 @@ button{font-family:inherit}
   #hint,#fallback-label{bottom:auto;top:calc(env(viewport-segment-height 0 0) - 34px)}
   #toolbar{top:calc(env(viewport-segment-top 0 1) + 10px);bottom:auto;right:3vw;left:auto;transform:none}
   #video-modal{top:env(viewport-segment-top 0 1);bottom:auto;height:env(viewport-segment-height 0 1)}
-}
-@media(vertical-viewport-segments:2){
   #ui{align-items:flex-start;padding-left:max(3vw,24px)}
   #countdown{text-align:left}
   #countdown .time{font-size:clamp(1.6rem,5vw,2.6rem)}

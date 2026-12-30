@@ -11,7 +11,7 @@ var CONFIG = {
   WORK_TITLE: "台北 101 跨年煙火｜互動滿天煙火",
   TARGET_ISO: "2027-01-01T00:00:00+08:00",
   ASSET_TIMEOUT_MS: 5000,
-  BUILD_ID: "20261230-v26"
+  BUILD_ID: "20261230-v27"
 };
 
 // ── URL params ───────────────────────────────────────
@@ -46,8 +46,11 @@ var TIERS = [
   { rate: 1.8, salvo: 3, capTarget: 2800, cap: 5000,  scale: 0.55 },
   { rate: 1.0, salvo: 2, capTarget: 1500, cap: 2500,  scale: 0.35 }
 ];
-var isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-var currentTier = paramTier >= 0 ? Math.min(paramTier, 3) : (isMobile ? 2 : 0);
+var ua = navigator.userAgent || "";
+var isPad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+var isTablet = isPad || (/Android/i.test(ua) && !/Mobi/i.test(ua));
+var isMobile = isTablet || /Mobi|Android|iPhone/i.test(ua);
+var currentTier = paramTier >= 0 ? Math.min(paramTier, 3) : (isTablet ? 1 : (isMobile ? 2 : 0));
 function T() { return TIERS[currentTier]; }
 
 // ── Canvas sizing ────────────────────────────────────
@@ -81,6 +84,7 @@ function resize() {
 }
 var needBgRedraw = true;
 window.addEventListener("resize", resize);
+window.addEventListener("orientationchange", resize);
 resize();
 
 // ── 101 image loading with fallback ──────────────────
