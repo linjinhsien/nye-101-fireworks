@@ -99,6 +99,25 @@ button{font-family:inherit}
   #toolbar button{min-height:36px;padding:2px 10px}
 }
 
+/* ── Foldables (iPhone Duo, Pixel Fold) and tablets ──
+   Phones: centre the toolbar with left:50% (right:50% limited it to half the width, so labels wrapped to 3 lines).
+   641px and wider (open foldables 669-951, tablets): countdown on the left so it never runs under the top-right toolbar. */
+#toolbar button{white-space:nowrap}
+@media(max-width:640px){#toolbar{left:50%;right:auto;transform:translateX(-50%)}}
+@media(max-width:360px){#toolbar{gap:5px}#toolbar button{padding:6px 9px}}
+@media(min-width:641px){
+  #ui{align-items:flex-start;padding-left:max(3vw,24px)}
+  #countdown{text-align:left}
+}
+@media(min-width:641px) and (max-width:980px) and (min-height:481px){
+  #countdown .time{font-size:clamp(2rem,6vw,3.4rem)}
+}
+@media(max-height:480px) and (orientation:landscape){
+  #ui{align-items:flex-start;padding-left:max(3vw,16px);padding-top:10px}
+  #countdown{text-align:left}
+  #toolbar{left:auto;right:4px;top:4px;bottom:auto;transform:none}
+}
+
 /* ── Dual-screen phones spanned across both screens (Surface Duo etc.) ──
    Left screen: scene (fireworks, 101, countdown). Right screen: controls, links, video player.
    The hinge gap is never drawn on. */

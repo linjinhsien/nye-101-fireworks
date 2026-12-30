@@ -25,6 +25,14 @@ const VIEWPORTS = [
   [3440, 1440], // ultrawide 21:9 (QHD)
   [411, 960],   // 21:9 phone, portrait
   [960, 411],   // 21:9 phone, landscape
+  [382, 618],   // iPhone Duo closed, upright (WebKit-published Safari viewport)
+  [594, 406],   // iPhone Duo closed, sideways
+  [669, 902],   // iPhone Duo open, upright
+  [951, 620],   // iPhone Duo open, sideways
+  [385, 609],   // iPhone Duo open, two windows side by side (each)
+  [412, 901],   // Pixel 10 Pro Fold closed
+  [755, 783],   // Pixel 10 Pro Fold open
+  [783, 755],   // Pixel 10 Pro Fold open, sideways
   [540, 720],   // dual-screen phone, one screen
   [720, 540],   // dual-screen phone, one screen rotated
 ];
@@ -128,3 +136,17 @@ test("spanned dual-screen (horizontal hinge): fireworks stay on the top screen",
   assert.ok(app.fxLog.maxArcY > 0, "no fireworks drawn");
   assert.ok(app.fxLog.maxArcY <= 540 + 40, `a particle was drawn at y=${app.fxLog.maxArcY}`);
 });
+
+// Opening or closing a foldable changes the viewport mid-session (no reload).
+for (const [from, to] of [[[382, 618], [669, 902]], [[669, 902], [382, 618]], [[412, 901], [755, 783]], [[669, 902], [951, 620]]]) {
+  test(`fold/unfold ${from.join("x")} -> ${to.join("x")}: 101 re-centres without reload`, () => {
+    const app = createApp({ search: "?view=rain-night", width: from[0], height: from[1] });
+    app.advance(200);
+    app.resize(to[0], to[1]);
+    app.advance(100);
+    const r = sharpImageRect(app);
+    const towerX = r.dx + TOWER_X["rain-night"] * r.dw;
+    assert.ok(Math.abs(towerX - to[0] / 2) / to[0] <= TOLERANCE, `101 at x=${towerX.toFixed(1)}, centre is ${to[0] / 2}`);
+    assert.ok(Math.abs(r.dy + r.dh - to[1]) < 1, `photo bottom at ${r.dy + r.dh}, viewport height ${to[1]}`);
+  });
+}

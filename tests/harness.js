@@ -213,6 +213,11 @@ function createApp(opts = {}) {
     },
     /** Advance until an absolute epoch time. */
     advanceTo(t) { if (t > clock.now) app.advance(t - clock.now); },
+    /** Simulate folding/unfolding: change the viewport and fire window "resize". */
+    resize(w, h) {
+      window.innerWidth = w; window.innerHeight = h; app.width = w; app.height = h;
+      (winListeners.resize || []).forEach((fn) => fn({}));
+    },
     pointer(x, y) { elements.fx.dispatch("pointerdown", { button: 0, clientX: x, clientY: y }); },
     key(k) { (docListeners.keydown || []).forEach((fn) => fn({ key: k })); },
     modalOpen() { return elements["video-modal"].classList.contains("show"); },

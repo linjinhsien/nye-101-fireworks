@@ -3,7 +3,8 @@
   "private": true,
   "description": "Taipei 101 New Year fireworks (static site). Tests use only Node built-ins.",
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "test:layout": "node tests/layout/layout-check.js"
   },
   "engines": {
     "node": ">=20"

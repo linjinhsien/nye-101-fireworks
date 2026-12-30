@@ -18,7 +18,7 @@ Canvas 互動滿天煙火頁面，依 [plan v2](docs/plan/plan-web-fireworks-v2.
 - 「高潮齊射」按鈕（8 秒高密度齊射，可連按延長，不會截斷 finale 高潮段）
 - 「■ 停止煙火」按鈕：立刻清空並擋住所有施放（含跨年 finale），再按一次「▶ 恢復煙火」；倒數與「新年快樂」字樣照常
 - 底部「相關影片」列：四支 YouTube 影片**在本頁彈窗直接播放**（`youtube-nocookie.com` 內嵌；開啟才載入、關閉即卸載；Esc／點背景／✕ 關閉；影片無法內嵌時可從彈窗下方連結到 YouTube）。連結保留真實 `href`，沒有 JS 時仍可在新分頁開啟
-- 響應式：手機、平板、電腦、21:9（含手機橫向）；**雙螢幕手機跨兩屏時**，場景在一屏、控制項與影片在另一屏（Chromium 系瀏覽器）
+- 響應式：手機、平板、電腦、21:9（含手機橫向）、摺疊手機（iPhone Duo 闔起 382／展開 669／橫拿 951，Pixel 10 Pro Fold）；**雙螢幕手機跨兩屏時**，場景在一屏、控制項與影片在另一屏（Chromium 系瀏覽器）
 - `prefers-reduced-motion` 支援
 - URL 參數：`?debug=1`、`?tier=0..3`、`?t=N`（模擬倒數秒）、`?finale=1`、`?view=main|breeze|cathay|wtc|breeze-night|cathay-night|wtc-exit4|rain-night`
 
@@ -83,6 +83,7 @@ python3 -m http.server 8888
 | v18 | 「停止煙火」按鈕 |
 | v19–v21 | 底部影片連結列（四支，可橫向捲動） |
 | v22 | 四支影片改為頁內彈窗直接播放 |
+| v25 | 摺疊手機（iPhone Duo、Pixel Fold）版面；手機工具列不再換行；真瀏覽器版面測試 |
 | v24 | 21:9 與雙螢幕手機（Surface Duo 類）版面 |
 | v23 | 電腦版倒數移到左上、不蓋塔尖；按鈕沿用頁面字型；彈窗關閉鈕改 × |
 
@@ -105,3 +106,13 @@ npm test   # Node 20+，無外部相依
 - `tests/centering.test.js`：手機、平板、桌機、超寬螢幕下，每個看得到 101 的視角都把 101 放在畫面水平中央（誤差 ≤ 2% 寬度），以及圖片失敗時的備用剪影置中。塔位以 `TOWER_X` 表記錄（從素材目測），與 `app.js` 的 `anchorX` 分開維護。
 
 用 `APP_JS=路徑 npm test` 可以對別的版本的 `app.js` 跑同一組測試。
+
+### 版面測試（真瀏覽器，選用）
+
+```bash
+npm i --no-save playwright && npx playwright install chromium   # 第一次
+npm run test:layout                                             # 17 種尺寸
+FONT_DIR=/path/to/noto-tc npm run test:layout                   # 機器沒有繁中字型時
+```
+
+`tests/layout/layout-check.js` 在 headless Chromium 開頁面，逐一尺寸檢查倒數與工具列是否重疊、工具列與視角列是否重疊、工具列文字是否換行、元素是否超出視窗、是否有橫向捲軸。尺寸包含 iPhone Duo（WebKit 公布的 Safari 視窗）、Pixel 10 Pro Fold、21:9 與一般手機、平板、電腦。
